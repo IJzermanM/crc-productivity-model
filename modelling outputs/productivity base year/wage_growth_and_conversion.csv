@@ -1,0 +1,187 @@
+iso3,region,tier,growth_used,growth_note,years,earnings_series,real_wage_growth_own,series_break,usd2024_factor,conversion
+AFG,Asia,low,0.0393,full series,2014-2020,EAR_4MTH,0.0393,,1.3251,US CPI (national deflator or exchange rate missing)
+AGO,Africa,medium,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,own deflator and exchange rate
+ALB,Europe,high,0.0163,longest unbroken segment of the series,2015-2021,EAR_4MTH,-0.1967,2015: x0.13,1.3137,own deflator and exchange rate
+ARE,Asia,vhigh,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,own deflator and exchange rate
+ARG,Latin America & Caribbean,high,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,own deflator and exchange rate
+ARM,Asia,high,0.0193,full series,2011-2021,EAR_4MTH,0.0193,,1.0134,own deflator and exchange rate
+AUS,Oceania,vhigh,0.0104,full series,2011-2021,EAR_4MTH,0.0104,,1.0285,own deflator and exchange rate
+AUT,Europe,vhigh,0.0074,full series,2011-2021,EAR_4MTH,0.0074,,1.0000,own deflator and exchange rate
+AZE,Asia,high,0.0235,full series,2011-2021,EAR_4MTH,0.0235,,0.8946,own deflator and exchange rate
+BDI,Africa,low,,"series break, no unbroken segment of 4+ years",2014-2020,EAR_4MTH,0.3102,2020: x6.77,1.1972,own deflator and exchange rate
+BEL,Europe,vhigh,0.0076,full series,2011-2021,EAR_4MTH,0.0076,,1.0000,own deflator and exchange rate
+BEN,Africa,medium,-0.0168,full series,2011-2019,EAR_EMTA,-0.0168,,1.0788,own deflator and exchange rate
+BFA,Africa,low,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,own deflator and exchange rate
+BGD,Asia,medium,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,own deflator and exchange rate
+BGR,Europe,vhigh,0.0721,full series,2011-2021,EAR_4MTH,0.0721,,1.0000,own deflator and exchange rate
+BHR,Asia,vhigh,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.1123,own deflator and exchange rate
+BHS,Latin America & Caribbean,vhigh,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,own deflator and exchange rate
+BIH,Europe,high,0.0595,full series,2011-2021,EAR_4MTH,0.0595,,1.0000,own deflator and exchange rate
+BLR,Europe,high,,"longest unbroken segment of the series; +9.7% outside -5%..+9%, not used",2016-2021,EAR_4MTH,-0.5848,2013: x2.03; 2016: x0.00,0.9804,own deflator and exchange rate
+BLZ,Latin America & Caribbean,high,-0.0243,full series,2014-2021,EAR_4MTH,-0.0243,,1.1602,own deflator and exchange rate
+BOL,Latin America & Caribbean,medium,0.0088,full series,2011-2021,EAR_4MTH,0.0088,,1.0000,own deflator and exchange rate
+BRA,Latin America & Caribbean,high,0.0136,full series,2011-2021,EAR_4MTH,0.0136,,1.0000,own deflator and exchange rate
+BRB,Latin America & Caribbean,vhigh,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.2210,own deflator and exchange rate
+BRN,Asia,vhigh,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,0.8514,own deflator and exchange rate
+BTN,Asia,medium,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,own deflator and exchange rate
+BWA,Africa,high,-0.0255,full series,2011-2021,EAR_4MTH,-0.0255,,1.0000,own deflator and exchange rate
+CAF,Africa,low,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,own deflator and exchange rate
+CAN,Northern America,vhigh,0.0097,full series,2011-2021,EAR_4MTH,0.0097,,1.0000,own deflator and exchange rate
+CHE,Europe,vhigh,0.0090,full series,2011-2021,EAR_4MTH,0.0090,,1.0000,own deflator and exchange rate
+CHL,Latin America & Caribbean,vhigh,0.0241,longest unbroken segment of the series,2011-2018,EAR_4MTH,0.0266,2019: x1.44,1.0000,own deflator and exchange rate
+CHN,Asia,high,0.0765,full series,2011-2021,EAR_4MTH,0.0765,,0.9018,own deflator and exchange rate
+CIV,Africa,medium,0.0210,longest unbroken segment of the series,2013-2019,EAR_4MTH,0.0732,2013: x1.49,1.0868,own deflator and exchange rate
+CMR,Africa,medium,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0354,own deflator and exchange rate
+COD,Africa,low,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.5762,own deflator and exchange rate
+COG,Africa,medium,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.4386,US CPI (national deflator or exchange rate missing)
+COL,Latin America & Caribbean,high,0.0045,full series,2011-2021,EAR_4MTH,0.0045,,1.0000,own deflator and exchange rate
+COM,Africa,medium,0.0222,full series,2014-2021,EAR_4MTH,0.0222,,1.1349,own deflator and exchange rate
+CPV,Africa,medium,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.1649,own deflator and exchange rate
+CRI,Latin America & Caribbean,high,-0.0023,full series,2011-2021,EAR_4MTH,-0.0023,,1.0000,own deflator and exchange rate
+CUB,Latin America & Caribbean,high,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,US CPI (national deflator or exchange rate missing)
+CUW,Latin America & Caribbean,,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.2148,own deflator and exchange rate
+CYP,Asia,vhigh,0.0021,full series,2011-2021,EAR_4MTH,0.0021,,1.0000,own deflator and exchange rate
+CZE,Europe,vhigh,0.0221,full series,2011-2021,EAR_4MTH,0.0221,,1.0000,own deflator and exchange rate
+DEU,Europe,vhigh,0.0141,longest unbroken segment of the series,2011-2019,EAR_4MTH,0.0430,2020: x1.48,1.1307,own deflator and exchange rate
+DJI,Africa,medium,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0704,own deflator and exchange rate
+DNK,Europe,vhigh,0.0228,full series,2011-2021,EAR_4MTH,0.0228,,1.0000,own deflator and exchange rate
+DOM,Latin America & Caribbean,high,0.0183,full series,2011-2021,EAR_4MTH,0.0183,,1.0000,own deflator and exchange rate
+DZA,Africa,medium,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,own deflator and exchange rate
+ECU,Latin America & Caribbean,high,0.0054,full series,2011-2021,EAR_4MTH,0.0054,,1.0000,own deflator and exchange rate
+EGY,Africa,medium,-0.0204,longest unbroken segment of the series,2012-2021,EAR_4MTH,0.0053,2012: x1.36,1.0000,own deflator and exchange rate
+ERI,Africa,low,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,US CPI (national deflator or exchange rate missing)
+ESP,Europe,vhigh,0.0245,full series,2011-2021,EAR_4MTH,0.0245,,1.0000,own deflator and exchange rate
+EST,Europe,vhigh,0.0492,full series,2011-2021,EAR_4MTH,0.0492,,1.0000,own deflator and exchange rate
+ETH,Africa,low,0.0143,full series,2013-2021,EAR_4MTH,0.0143,,1.1897,own deflator and exchange rate
+FIN,Europe,vhigh,0.0096,full series,2011-2021,EAR_4MTH,0.0096,,1.0000,own deflator and exchange rate
+FJI,Oceania,high,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,own deflator and exchange rate
+FRA,Europe,vhigh,0.0047,longest unbroken segment of the series,2011-2020,EAR_4MTH,0.0698,2021: x1.91,1.0000,own deflator and exchange rate
+GAB,Africa,high,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,own deflator and exchange rate
+GBR,Europe,vhigh,-0.0010,longest unbroken segment of the series,2011-2018,EAR_4MTH,-0.0326,2019: x0.73,1.0000,own deflator and exchange rate
+GEO,Asia,high,0.0650,longest unbroken segment of the series,2011-2016,EAR_4MTH,-0.0302,2017: x0.58,1.0129,own deflator and exchange rate
+GHA,Africa,medium,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,own deflator and exchange rate
+GIN,Africa,low,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.2270,US CPI (national deflator or exchange rate missing)
+GLP,Latin America & Caribbean,,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,US CPI (national deflator or exchange rate missing)
+GMB,Africa,low,-0.0473,full series,2012-2018,EAR_4MTH,-0.0473,,1.0863,own deflator and exchange rate
+GNB,Africa,low,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0838,own deflator and exchange rate
+GNQ,Africa,high,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0526,own deflator and exchange rate
+GRC,Europe,vhigh,-0.0136,longest unbroken segment of the series,2011-2020,EAR_4MTH,0.0644,2021: x2.14,1.0000,own deflator and exchange rate
+GTM,Latin America & Caribbean,medium,-0.0123,full series,2011-2021,EAR_4MTH,-0.0123,,1.0000,own deflator and exchange rate
+GUF,Latin America & Caribbean,,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,US CPI (national deflator or exchange rate missing)
+GUM,Oceania,,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,US CPI (national deflator or exchange rate missing)
+GUY,Latin America & Caribbean,vhigh,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,own deflator and exchange rate
+HND,Latin America & Caribbean,medium,-0.0285,longest unbroken segment of the series,2011-2020,EAR_4MTH,0.0843,2021: x3.04,1.0000,own deflator and exchange rate
+HRV,Europe,vhigh,0.0163,full series,2011-2021,EAR_4MTH,0.0163,,1.0000,own deflator and exchange rate
+HTI,Latin America & Caribbean,medium,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,own deflator and exchange rate
+HUN,Europe,vhigh,-0.0151,full series,2011-2021,EAR_4MTH,-0.0151,,1.0000,own deflator and exchange rate
+IDN,Asia,high,0.0242,full series,2011-2021,EAR_4MTH,0.0242,,1.0000,own deflator and exchange rate
+IND,Asia,medium,-0.0098,full series,2012-2021,EAR_EMTA,-0.0098,,1.0000,own deflator and exchange rate
+IRL,Europe,vhigh,0.0166,full series,2011-2021,EAR_4MTH,0.0166,,1.0000,own deflator and exchange rate
+IRN,Asia,high,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,US CPI (national deflator or exchange rate missing)
+IRQ,Asia,high,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,own deflator and exchange rate
+ISL,Europe,vhigh,0.0533,full series,2011-2020,EAR_EMTA,0.0533,,1.2687,own deflator and exchange rate
+ISR,Asia,vhigh,0.0222,full series,2011-2021,EAR_4MTH,0.0222,,1.0104,own deflator and exchange rate
+ITA,Europe,vhigh,-0.0049,full series,2011-2021,EAR_4MTH,-0.0049,,1.0000,own deflator and exchange rate
+JAM,Latin America & Caribbean,high,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.3568,own deflator and exchange rate
+JOR,Asia,high,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,own deflator and exchange rate
+JPN,Asia,vhigh,-0.0018,full series,2011-2021,EAR_4MTH,-0.0018,,0.7875,own deflator and exchange rate
+KAZ,Asia,high,0.0268,full series,2011-2020,EAR_4MTH,0.0268,,1.1713,own deflator and exchange rate
+KEN,Africa,medium,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,0.9635,own deflator and exchange rate
+KGZ,Asia,medium,0.0327,full series,2013-2020,EAR_4MTH,0.0327,,1.2309,own deflator and exchange rate
+KHM,Asia,medium,0.0743,full series,2011-2021,EAR_4MTH,0.0743,,1.0328,own deflator and exchange rate
+KOR,Asia,vhigh,0.0149,full series,2011-2021,EAR_4MTH,0.0149,,1.0059,own deflator and exchange rate
+KWT,Asia,vhigh,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.4672,own deflator and exchange rate
+LAO,Asia,medium,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,0.9876,own deflator and exchange rate
+LBN,Asia,medium,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,0.7288,own deflator and exchange rate
+LBR,Africa,low,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,0.5907,own deflator and exchange rate
+LBY,Africa,high,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,own deflator and exchange rate
+LCA,Latin America & Caribbean,high,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.1896,own deflator and exchange rate
+LKA,Asia,medium,0.0467,full series,2011-2021,EAR_EMTA,0.0467,,1.0000,own deflator and exchange rate
+LSO,Africa,medium,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,own deflator and exchange rate
+LTU,Europe,vhigh,0.0640,full series,2011-2021,EAR_4MTH,0.0640,,1.0000,own deflator and exchange rate
+LUX,Europe,vhigh,0.0203,longest unbroken segment of the series,2011-2017,EAR_4MTH,0.0242,2018: x0.65; 2019: x1.72,1.0000,own deflator and exchange rate
+LVA,Europe,vhigh,0.0577,full series,2011-2021,EAR_4MTH,0.0577,,1.0000,own deflator and exchange rate
+MAR,Africa,medium,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,own deflator and exchange rate
+MDA,Europe,high,0.0386,full series,2011-2021,EAR_4MTH,0.0386,,1.0000,own deflator and exchange rate
+MDG,Africa,low,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0874,own deflator and exchange rate
+MDV,Asia,high,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0813,own deflator and exchange rate
+MEX,Latin America & Caribbean,high,0.0002,full series,2011-2021,EAR_4MTH,0.0002,,1.0000,own deflator and exchange rate
+MKD,Europe,high,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.1955,own deflator and exchange rate
+MLI,Africa,low,0.0052,full series,2013-2020,EAR_4MTH,0.0052,,1.0000,own deflator and exchange rate
+MLT,Europe,vhigh,0.0253,full series,2011-2021,EAR_4MTH,0.0253,,1.1171,own deflator and exchange rate
+MMR,Asia,medium,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.2120,US CPI (national deflator or exchange rate missing)
+MNE,Europe,high,-0.0066,full series,2011-2019,EAR_4MTH,-0.0066,,1.2043,own deflator and exchange rate
+MNG,Asia,high,0.0321,full series,2011-2021,EAR_4MTH,0.0321,,1.0000,own deflator and exchange rate
+MOZ,Africa,low,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.1180,own deflator and exchange rate
+MRT,Africa,medium,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,US CPI (national deflator or exchange rate missing)
+MTQ,Latin America & Caribbean,,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,US CPI (national deflator or exchange rate missing)
+MUS,Africa,vhigh,0.0167,full series,2011-2021,EAR_4MTH,0.0167,,1.0000,own deflator and exchange rate
+MWI,Africa,low,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.4979,own deflator and exchange rate
+MYS,Asia,high,0.0375,full series,2011-2020,EAR_4MTH,0.0375,,1.0207,own deflator and exchange rate
+NAM,Africa,high,-0.0092,full series,2012-2018,EAR_4MTH,-0.0092,,0.9254,own deflator and exchange rate
+NCL,Oceania,,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0704,own deflator and exchange rate
+NER,Africa,low,,"series break, no unbroken segment of 4+ years",2011-2019,EAR_EMTA,0.0440,2019: x0.71,1.1426,own deflator and exchange rate
+NGA,Africa,medium,,"series break, no unbroken segment of 4+ years",2011-2019,EAR_4MTH,-0.1098,2019: x0.78,1.0000,own deflator and exchange rate
+NIC,Latin America & Caribbean,medium,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.2741,own deflator and exchange rate
+NLD,Europe,vhigh,0.0056,full series,2011-2021,EAR_4MTH,0.0056,,1.0000,own deflator and exchange rate
+NOR,Europe,vhigh,-0.0058,longest unbroken segment of the series,2011-2020,EAR_4MTH,0.2352,2021: x9.02,1.0000,own deflator and exchange rate
+NPL,Asia,medium,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.1149,own deflator and exchange rate
+NZL,Oceania,vhigh,0.0177,full series,2014-2021,EAR_4MTH,0.0177,,1.0375,own deflator and exchange rate
+OMN,Asia,vhigh,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,own deflator and exchange rate
+PAK,Asia,medium,-0.0013,longest unbroken segment of the series,2011-2016,EAR_4MTH,0.0200,2017: x1.39,1.0247,own deflator and exchange rate
+PAN,Latin America & Caribbean,vhigh,0.0323,full series,2011-2021,EAR_4MTH,0.0323,,1.0000,own deflator and exchange rate
+PER,Latin America & Caribbean,high,0.0107,full series,2011-2021,EAR_4MTH,0.0107,,1.0000,own deflator and exchange rate
+PHL,Asia,medium,0.0201,full series,2011-2021,EAR_EMTA,0.0201,,1.0000,own deflator and exchange rate
+PNG,Oceania,medium,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,own deflator and exchange rate
+POL,Europe,vhigh,0.0193,full series,2011-2021,EAR_4MTH,0.0193,,1.0000,own deflator and exchange rate
+PRI,Latin America & Caribbean,,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.1376,own deflator and exchange rate
+PRK,Asia,low,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,US CPI (national deflator or exchange rate missing)
+PRT,Europe,vhigh,,"series break, no unbroken segment of 4+ years",2011-2021,EAR_4MTH,0.0863,2014: x1.93; 2015: x0.53; 2019: x1.87; 2020: x0.57; 2021: x2.11,1.0000,own deflator and exchange rate
+PRY,Latin America & Caribbean,high,0.0063,full series,2011-2021,EAR_4MTH,0.0063,,1.0000,own deflator and exchange rate
+PSE,Asia,medium,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,US CPI (national deflator or exchange rate missing)
+PYF,Oceania,,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,own deflator and exchange rate
+QAT,Asia,vhigh,0.0384,full series,2011-2020,EAR_4MTH,0.0384,,0.8795,own deflator and exchange rate
+REU,Africa,,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.3663,US CPI (national deflator or exchange rate missing)
+ROU,Europe,vhigh,0.0614,longest unbroken segment of the series,2011-2018,EAR_4MTH,0.0871,2019: x1.42,1.0000,own deflator and exchange rate
+RUS,Europe,vhigh,0.0291,full series,2011-2021,EAR_4MTH,0.0291,,1.1104,own deflator and exchange rate
+RWA,Africa,low,,"series break, no unbroken segment of 4+ years",2014-2021,EAR_4MTH,-0.1326,2021: x0.58,1.0000,own deflator and exchange rate
+SAU,Asia,vhigh,0.0136,full series,2011-2020,EAR_4MTH,0.0136,,0.9807,own deflator and exchange rate
+SDN,Africa,low,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0719,US CPI (national deflator or exchange rate missing)
+SEN,Africa,medium,0.0098,longest unbroken segment of the series,2011-2018,EAR_4MTH,-0.0315,2019: x0.74,1.0000,own deflator and exchange rate
+SGP,Asia,vhigh,0.0264,full series,2011-2021,EAR_4MTH,0.0264,,1.1684,own deflator and exchange rate
+SLB,Oceania,medium,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.4386,US CPI (national deflator or exchange rate missing)
+SLE,Africa,low,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,0.9029,own deflator and exchange rate
+SLV,Latin America & Caribbean,medium,0.0191,full series,2011-2021,EAR_EMTA,0.0191,,1.0000,own deflator and exchange rate
+SOM,Africa,low,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,US CPI (national deflator or exchange rate missing)
+SRB,Europe,high,0.0571,longest unbroken segment of the series,2014-2021,EAR_4MTH,0.7530,2014: x61.72,1.0000,own deflator and exchange rate
+SSD,Africa,low,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,US CPI (national deflator or exchange rate missing)
+STP,Africa,medium,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,own deflator and exchange rate
+SUR,Latin America & Caribbean,high,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.1182,own deflator and exchange rate
+SVK,Europe,vhigh,0.0243,full series,2011-2021,EAR_4MTH,0.0243,,1.0000,own deflator and exchange rate
+SVN,Europe,vhigh,0.0156,full series,2011-2021,EAR_4MTH,0.0156,,1.0000,own deflator and exchange rate
+SWE,Europe,vhigh,0.0142,full series,2011-2021,EAR_4MTH,0.0142,,1.0000,own deflator and exchange rate
+SWZ,Africa,medium,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0205,own deflator and exchange rate
+SYR,Asia,low,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.4386,US CPI (national deflator or exchange rate missing)
+TCD,Africa,low,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0230,own deflator and exchange rate
+TGO,Africa,low,0.0567,longest unbroken segment of the series,2011-2015,EAR_EMTA,-0.0586,2017: x0.59,1.0881,own deflator and exchange rate
+THA,Asia,high,0.0523,longest unbroken segment of the series,2015-2021,EAR_4MTH,0.0321,2015: x0.78,1.0000,own deflator and exchange rate
+TJK,Asia,medium,0.0839,full series,2011-2019,EAR_4MTH,0.0839,,1.4386,US CPI (national deflator or exchange rate missing)
+TKM,Asia,high,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,US CPI (national deflator or exchange rate missing)
+TLS,Asia,medium,,"series break, no unbroken segment of 4+ years",2013-2021,EAR_4MTH,-0.0668,2021: x0.76,0.8702,own deflator and exchange rate
+TTO,Latin America & Caribbean,vhigh,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.2065,own deflator and exchange rate
+TUN,Africa,medium,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.2302,own deflator and exchange rate
+TUR,Asia,high,0.0175,full series,2011-2021,EAR_4MTH,0.0175,,1.0000,own deflator and exchange rate
+TZA,Africa,medium,0.0132,longest unbroken segment of the series,2014-2020,EAR_4MTH,-0.0431,2014: x0.75,1.0000,own deflator and exchange rate
+UGA,Africa,low,0.0782,longest unbroken segment of the series,2017-2021,EAR_4MTH,-0.0622,2012: x0.39; 2014: x3.23; 2017: x0.45,1.1223,own deflator and exchange rate
+UKR,Europe,medium,0.0066,longest unbroken segment of the series,2011-2016,EAR_4MTH,0.0614,2017: x1.37,1.0812,own deflator and exchange rate
+URY,Latin America & Caribbean,vhigh,0.0113,full series,2011-2020,EAR_4MTH,0.0113,,1.0000,own deflator and exchange rate
+USA,Northern America,vhigh,0.0107,full series,2011-2021,EAR_4MTH,0.0107,,1.0000,own deflator and exchange rate
+UZB,Asia,medium,0.0508,full series,2011-2021,EAR_4MTH,0.0508,,1.1349,own deflator and exchange rate
+VEN,Latin America & Caribbean,high,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,US CPI (national deflator or exchange rate missing)
+VNM,Asia,medium,0.0411,full series,2011-2021,EAR_4MTH,0.0411,,1.0000,own deflator and exchange rate
+VUT,Oceania,medium,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.4025,own deflator and exchange rate
+WSM,Oceania,medium,-0.0161,longest unbroken segment of the series,2012-2017,EAR_EMTA,-0.2214,2018: x0.25,1.1310,own deflator and exchange rate
+YEM,Asia,low,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.3251,US CPI (national deflator or exchange rate missing)
+ZAF,Africa,high,-0.0188,full series,2011-2020,EAR_EMTA,-0.0188,,1.0944,own deflator and exchange rate
+ZMB,Africa,medium,,no earnings series 2011-2021 with first year <=2014 and last year >=2018,,,,,1.0000,own deflator and exchange rate
+ZWE,Africa,medium,,"series break, no unbroken segment of 4+ years",2011-2021,EAR_4MTH,0.0146,2015: x2.41; 2019: x0.40; 2021: x45.23,1.0000,own deflator and exchange rate

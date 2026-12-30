@@ -1,0 +1,3 @@
+Independent oracle: 6,972 cases, 62,748 checks, max scaled error 2.53e-15
+JS parity: 6972 scenarios, 62748 checks, max scaled error 4.797816087934567e-16
+Synthetic cases, zero-death, work switches, site additivity, discount, friction, PPP and retirement monotonicity: PASS

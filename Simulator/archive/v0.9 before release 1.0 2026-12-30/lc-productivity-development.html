@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Productivity loss from colorectal cancer: model development and validation — Lancet Commission · OncoSystems Hub</title>
+<meta name="description" content="How the productivity loss model was built, checked and tested.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+/* Layout: single reading column (~68ch) with wide breakout panels for the method comparison and the interactive chart. HCA = navy blue, FCA = amber (as the calculator), matching the Commission's existing map outputs. */
+:root{
+  --bg:#f4f7fc; --panel:#ffffff; --fg:#14233f; --muted:#5b6a82; --line:#e2e9f3; --soft:#eef3fa;
+  --hca:#16345f; --hca-soft:#e6edf7; --fca:#b87f17; --fca-soft:#fbf0d6; --accent:#16345f;
+  --f-display:"Fraunces", Georgia, serif;
+  --f-body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.6}
+.xpl{padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px));padding-block:36px 64px}
+.xwrap{max-width:1072px;margin:0 auto;display:grid;gap:56px}
+.col{max-width:70ch}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:clamp(2rem,4.6vw,2.9rem);letter-spacing:-.01em}
+h2{font-size:1.6rem;margin-bottom:14px}
+h3{font-size:1.12rem;margin-bottom:6px}
+p{margin:0 0 12px}
+.eyebrow{font-size:.75rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:12px}
+.lead{font-size:1.15rem;color:var(--fg);max-width:64ch;margin-top:16px}
+.muted{color:var(--muted)}
+.small{font-size:.875rem}
+.hca{color:var(--hca);font-weight:600}
+.fca{color:var(--fca);font-weight:600}
+section{display:grid;gap:14px;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px;min-width:0}
+.sectionhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.sectionhead .tag{font-family:var(--f-mono);font-size:.75rem;color:var(--muted)}
+
+/* Anchor figures */
+.bg p{margin-bottom:12px}
+.years{display:grid;grid-template-columns:1.2fr 1fr 1.6fr;gap:6px;margin-bottom:6px}
+.yr{border-radius:8px;padding:12px 14px;display:grid;gap:4px;font-size:.86rem;min-width:0}
+.yr b{font-size:.95rem}
+.yr.past{background:var(--soft);color:var(--muted)}.yr.past b{color:var(--fg)}
+.yr.base{background:var(--hca-soft);border:1px solid var(--hca)}
+.yr.fut{background:var(--fca-soft)}
+@media (max-width:720px){.years{grid-template-columns:1fr}}
+.chip{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;margin-bottom:4px;white-space:nowrap}
+.chip.ok{background:#dcefe4;color:#1f6e48}.chip.part{background:#fbefd2;color:#8a5d06}.chip.todo{background:#fde3df;color:#9b2a1a}
+table.data td,table.data th{font-size:.86rem}
+
+.anchors{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.anchor{background:var(--panel);padding:16px 18px;display:grid;gap:4px;align-content:start}
+.anchor .num{font-family:var(--f-display);font-size:1.6rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.15}
+.anchor .src{font-size:.78rem;color:var(--muted)}
+
+/* Pipeline */
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;counter-reset:s}
+.step{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:14px;display:grid;gap:6px;align-content:start;position:relative;min-width:0}
+.step b{font-size:.92rem}
+.step .src{font-size:.75rem;color:var(--muted);font-family:var(--f-mono)}
+.step:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.9rem;z-index:1;background:var(--bg);line-height:1}
+.step.split{background:linear-gradient(135deg,var(--hca-soft) 0 50%,var(--fca-soft) 50% 100%)}
+@media (max-width:820px){.pipe{grid-template-columns:1fr}.step:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-14px;transform:translateX(-50%)}}
+
+.eq{font-family:var(--f-mono);font-size:.84rem;background:var(--soft);border-radius:8px;padding:14px 16px;overflow-x:auto;white-space:pre;line-height:1.75}
+.eq .c{color:var(--muted)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.two>*{min-width:0}
+ul.tight{margin:0;padding-left:1.1em;display:grid;gap:6px}
+
+/* Comparison table */
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;min-width:680px;font-size:.92rem}
+th,td{text-align:left;vertical-align:top;padding:11px 14px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+thead th{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase}
+thead th.h{color:var(--hca);border-bottom:3px solid var(--hca)}
+thead th.f{color:var(--fca);border-bottom:3px solid var(--fca)}
+tbody th{font-weight:600;width:22%;color:var(--muted);font-size:.85rem}
+td{font-variant-numeric:tabular-nums}
+
+/* Timeline SVG */
+.figure{display:grid;gap:10px}
+.svgwrap{overflow-x:auto}
+.svgwrap svg{display:block;width:100%;min-width:640px;height:auto}
+svg text{font-family:var(--f-body);fill:var(--fg)}
+svg .ax{stroke:var(--line)}
+svg .lbl{fill:var(--muted);font-size:12px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:6px}
+
+/* Interactive */
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px 18px;margin-bottom:16px}
+.ctl{display:grid;gap:4px;font-size:.84rem}
+.ctl label{color:var(--muted);font-weight:500;display:flex;justify-content:space-between;gap:8px}
+.ctl output{font-family:var(--f-mono);color:var(--fg)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{font:inherit;font-size:.82rem;background:transparent;color:var(--fg);border:0;padding:5px 10px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chartgrid{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:20px;align-items:start}
+@media (max-width:760px){.chartgrid{grid-template-columns:1fr}}
+#chart{width:100%;height:auto;display:block;touch-action:none}
+.readout{display:grid;gap:10px;font-size:.88rem}
+.readout .row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:6px;font-variant-numeric:tabular-nums}
+.readout .big{font-family:var(--f-display);font-size:1.5rem;font-weight:600}
+.callout{border-left:3px solid var(--hca);padding:4px 0 4px 14px}
+
+/* Islami bars */
+.bars{display:grid;gap:6px;font-size:.84rem;font-variant-numeric:tabular-nums}
+.bar{display:grid;grid-template-columns:62px minmax(0,1fr) 70px;gap:10px;align-items:center}
+.bar span.t{height:14px;background:var(--hca);border-radius:2px}
+.bar .v{text-align:right;font-family:var(--f-mono);font-size:.8rem}
+
+.rules{display:grid;gap:10px;counter-reset:r;margin:0;padding:0;list-style:none}
+.rules li{counter-increment:r;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px}
+.rules li::before{content:counter(r);font-family:var(--f-mono);font-size:.8rem;color:var(--bg);background:var(--fg);border-radius:50%;width:22px;height:22px;display:grid;place-items:center;margin-top:2px}
+.refs{font-size:.82rem;color:var(--muted);display:grid;gap:4px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* site header + footer (from lancet.css) */
+a{color:var(--accent)}
+.site-header{background:rgba(244,247,252,.95);border-bottom:1px solid var(--line)}
+.site-header .wrap{max-width:1120px;margin:0 auto;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+.site-header .nav{display:flex;align-items:center;justify-content:space-between;height:72px;gap:16px}
+.brand{display:flex;align-items:center;gap:12px;color:var(--fg);text-decoration:none}
+.brand img{width:46px;height:46px;flex:none}
+.brand .wm{font-weight:700;font-size:1.08rem;line-height:1;color:#16345f}
+.brand .wm .hub{color:#efb02a}
+.brand small{display:block;color:var(--muted);font-weight:500;font-size:.68rem;letter-spacing:.04em;margin-top:3px}
+.site-header .back{font-size:.9rem;font-weight:500;text-decoration:none;white-space:nowrap}
+.site-footer{background:#0e2545;color:#a9b9d0;padding:28px 0;font-size:.85rem}
+.site-footer .wrap{max-width:1120px;margin:0 auto;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+.site-footer .row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.site-footer a{color:#dbe4f2}
+.pop{position:relative;display:inline-block;vertical-align:baseline;margin-left:4px}
+.pop>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:10px;border:1px solid var(--hca,#1f6f73);font-size:.72rem;font-weight:700;line-height:1}
+.pop>summary::-webkit-details-marker{display:none}
+.pop>.pop-body{position:absolute;z-index:30;top:24px;left:-10px;width:min(460px,82vw);background:var(--panel,#fff);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(14,37,69,.16);padding:14px 16px;font-size:.86rem;font-weight:400;line-height:1.5}
+</style>
+<script src="lancet-nav.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="brand" href="index.html"><img src="logo-symbol.png" alt=""><span><span class="wm">Onco<span style="font-weight:600">Systems</span> <span class="hub">Hub</span></span><small>Health systems intelligence for better cancer care</small></span></a>
+  </div>
+</header>
+<div id="lc-nav"></div>
+
+
+<div class="xpl"><div class="xwrap">
+
+<header class="col">
+  <div class="eyebrow">Lancet Commission on Colorectal Cancer · Burden of disease work stream · Model development and validation, updated December 2026</div>
+  <h1>Productivity loss from colorectal cancer: model development and validation</h1>
+  <p class="lead">How the model behind the <a href="lc-productivity-impact.html">Productivity Loss Calculator</a> was built, checked and tested. The <a href="lc-productivity-methods.html">methods explainer</a> sets out the economic method; this page covers the inputs, the checks of the code, the sensitivity analyses and the comparison with published estimates, following the ISPOR-SMDM good-practice framework for model validation (Eddy et al. 2012).</p>
+</header>
+
+<section class="col bg">
+  <h2>Validation at a glance</h2>
+  <div class="tablewrap"><table><thead><tr><th>Type (Eddy et al. 2012)</th><th>What we did</th><th>Result</th><th>Section</th></tr></thead><tbody>
+  <tr><th>Computational verification</th><td>Python model against the calculator's JavaScript; an independent reviewer's own implementation; synthetic cases with known answers</td><td>Identical results (largest difference 3·10⁻¹⁶); 6,972 independent cases pass</td><td>2</td></tr>
+  <tr><th>Face validity</th><td>Review of the concepts, assumptions and pages by external reviewers (December 2026)</td><td>Recommendations taken up; open points listed in sections 1 and 5</td><td>2, 5</td></tr>
+  <tr><th>Model-behaviour tests</th><td>One-way sensitivity analyses of ten parameters; checks that each result moves in the expected direction and by the expected amount</td><td>All ten checks as expected</td><td>3</td></tr>
+  <tr><th>Cross validation (other models)</th><td>Kong et al. (2025), world 2022; Islami et al. (2026), United States 2023</td><td>Kong: total 1.007; Islami: all ages 0.99, but deaths under 50 0.76</td><td>4</td></tr>
+  <tr><th>External and predictive validation</th><td>Not possible: productivity loss is not observed directly</td><td>—</td><td>5</td></tr>
+  </tbody></table></div>
+</section>
+
+<section>
+  <div class="sectionhead"><h2>1 · Inputs</h2><span class="tag">built</span></div>
+  <div class="pipe">
+    <div class="step"><b>Who is affected</b><span class="small">Deaths by country × 5-year age group × sex</span><span class="src">GLOBOCAN 2024 (IARC)</span></div>
+    <div class="step"><b>Working time at risk</b><span class="small">Years to retirement (64–70, default 65) or to life expectancy</span><span class="src">UN WPP 2024 life tables</span></div>
+    <div class="step"><b>Probability of working</b><span class="small">Employment rate by age and sex, moving through age bands over time</span><span class="src">ILO modelled estimates (EAP_2WAP, UNE_2EAP)</span></div>
+    <div class="step"><b>Value of that time</b><span class="small">Gross earnings (paid); unpaid hours × own wage (unpaid)</span><span class="src">ILOSTAT · UN SDG 5.4.1 · UN Women</span></div>
+    <div class="step split"><b>Time horizon</b><span class="small"><span class="hca">HC:</span> to retirement (or life expectancy)<br><span class="fca">FC:</span> friction period only</span><span class="src">discount 3% (0/5% sensitivity)</span></div>
+  </div>
+  
+  <div class="col" style="margin-top:18px">
+    <h3>Sources and gap filling</h3>
+    <p>Kong et al. explained their method to us: employment from the ILO modelled estimates; ILO earnings scaled to 5-year age groups with age ratios from national reports; unpaid time from UN Women by sex and age, valued at the monthly wage divided by 160 hours. The simulator follows this. Employment is the ILO modelled labour force participation times one minus the modelled unemployment rate (age bands 15–24, 25–54, 55–64, 65+), for the model year. Earnings by 5-year age are the ILO broad-band earnings scaled by ILOSTAT's 10-year bands (138 countries; others take the median ratios of their region and HDI tier). Of the 27 countries without ILOSTAT earnings, 21 get a level predicted from GDP per capita (R² 0.82), as Kong; the 6 without GDP data take the median of their UN subregion. Earnings more than 10 times GDP per capita (Solomon Islands, Syria) are treated as data errors and replaced in the same way. Missing inputs are filled from the median of Kong's UN subregion first, then continent and HDI tier. ILOSTAT is the earnings source for every country, China included, as Kong. For China it covers urban private firms only; the page offers the average with urban state-owned and other non-private firms (National Bureau of Statistics, 2021) as an alternative. Using hours actually worked for unpaid time instead of 160 hours lowers the world total by about 0.6% (2024; 0.65% for 2022) but moves single countries by up to ±45%, so it is kept as an option.</p>
+    <p><b>Coverage of the prepared inputs (186 countries).</b> Earnings: 157 countries from ILOSTAT, 21 from GDP per capita and 6 from their UN subregion, plus 2 whose ILOSTAT level was replaced as a data error. Earnings by 5-year age: 138 countries with ILOSTAT 10-year ratios, the rest from the median of their subregion, region and HDI tier. Each country's source for each input is stored with the data and will be shown in the calculator.</p>
+    <p><b>Life expectancy (option).</b> Instead of stopping at the retirement age, years can be counted to the remaining life expectancy at the age of death (UN World Population Prospects 2024 life tables; 2023 for 2024), as Islami et al. did. Deaths at ages 15–84 then count. After 65, paid work is valued at the ILO employment rate for ages 65 and over, and unpaid work at the level of ages 60–64. Because unpaid work continues for many years after retirement, this option raises the unpaid loss most. Each remaining year counts in full (it is not weighted by the chance of surviving it), and work after 65 is held at those levels, so this is a broader scenario, not the base case. Friction cost is unchanged: it takes the employer’s perspective, so it counts only deaths before the retirement age under either horizon.</p>
+    <p><b>Data points under review</b> (independent review, December 2026): the 2022 life table of the Central African Republic (an unusual one-year value in UN WPP, affecting only the life-expectancy option for 2022); Nigeria's wage level and price level (the very low 2024 price level may reflect the 2023–24 devaluation of the naira); 2022 GDP, which is 2024 GDP deflated by US prices; and checks on how the raw files are read (uniqueness, ranges, completeness).</p>
+  </div>
+</section>
+
+<section>
+  <div class="sectionhead"><h2>2 · Verification</h2><span class="tag">done</span></div>
+  <div class="col">
+    <p>The calculation exists twice: in Python (<code>engine/simulator_core.py</code>, which also prepares the inputs) and in JavaScript (<code>sim_engine.js</code>, which runs in the calculator). Both are checked against each other and against an independent implementation.</p>
+    <ul class="tight">
+      <li><b>JavaScript against Python:</b> 13,020 country results and the world totals for every retirement age (64–70), both years, both currencies, both hour conventions and both time horizons; largest relative difference 3·10⁻¹⁶. The test now also compares values near zero and fails visibly on any mismatch.</li>
+      <li><b>Python against its stored reference results:</b> 23,436 values, identical (<code>engine/calc_check.py</code>).</li>
+      <li><b>Independent implementation</b> (external reviewer, 30 December 2026): a separate calculation by age blocks, written from the documented equations, for six countries (Germany, United States, Brazil, India, Nigeria, Central African Republic) under 1,162 settings each: 6,972 cases and 62,748 values agree with both Python and JavaScript (largest difference 2.5·10⁻¹⁵). Synthetic cases with known answers, zero deaths, additivity over cancer sites and the expected effect of each setting also pass (<code>engine/independent_regression.py</code>).</li>
+      <li><b>Hand calculation:</b> the reviewer recomputed Germany by age group; for example, friction cost per death of a man aged 15–19 = 0.5224 × US$2,974.81 × 12 × 3/12 × 0.8 = US$3,730.</li>
+      <li><b>Review findings:</b> 24 points, none an arithmetic error in the model. Fixed: wording on the friction cost and life expectancy, the tests, how the calculator shows zero and not-applicable results, and the region names. One decision followed: friction cost counts only deaths before the retirement age under both time horizons. Open: robustness of reading the raw data, a country provenance panel, and the data points in section 1.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="sectionhead"><h2>3 · Model-behaviour tests: sensitivity analyses</h2><span class="tag">done</span></div>
+  <div class="col">
+    <p>Each parameter was set to a low and a high value in turn, with all others at the base case (2024, world, retirement at 65, 3% discount, real wage growth, friction period 3 months, elasticity 0.8). The ranges are conventional rather than estimated: discount rate 0% and 5%; real wage growth none, or each country’s own rate plus one percentage point (median rate 1.65% a year; negative in 27 of 186 countries); employment rates and deaths ±10%; the share of deaths under 50 from 22.7% to 20.4% or 24.9% (deaths under 50 ±10%, with each country’s total deaths held fixed); earnings ±10% where measured and ±20% where imputed; unpaid time ±20%; friction period 1 and 6 months; elasticity 0.6 and 1.0; retirement age 64 and 70.</p>
+    <figure style="margin:18px 0">
+      <img src="figures/tornado_2024.png" alt="Tornado plot of the change in the 2024 world productivity loss for each parameter at its low and high setting, for the human capital method and the friction cost method. Retirement age, discount rate and wage growth move the human capital estimate most; the friction period and elasticity move the friction cost estimate most." style="width:100%;max-width:820px;display:block">
+      <figcaption class="small muted" style="margin-top:6px">Change in the 2024 world productivity loss from colorectal cancer deaths at ages 15–64, by parameter. Light bars: low setting; dark bars: high setting. The share of deaths under 50 is changed with total deaths held fixed. Base: US$57.3 bn (human capital, paid and unpaid work) and US$0.70 bn (friction cost, paid work).</figcaption>
+    </figure>
+    <p><b>The heavy lifters are economic conventions, not data.</b> The human capital estimate moves most with the retirement age (−9.5% at 64, +36.5% at 70), the discount rate (+27.9% at 0%, −12.5% at 5%) and wage growth (−14.1% without, +7.7% at one point higher). Each data input moves it by about 10% or less within its range: earnings ±10.2%, deaths ±10.0%, unpaid time ±8.7%, employment ±5.7%. The friction cost estimate depends mostly on its own two parameters: the friction period (−67% at 1 month, +100% at 6 months) and the elasticity (±25%).</p>
+    <h3 style="margin-top:18px">Does the model behave as it should?</h3>
+    <div class="tablewrap"><table><thead><tr><th>Change</th><th>Expected</th><th>Observed (2024, world)</th><th></th></tr></thead><tbody>
+    <tr><th>Share of deaths under 50 from 22.7% to 24.9%, total deaths fixed</th><td>Human capital up (younger deaths lose more working years); friction cost almost unchanged (its value per death hardly depends on age)</td><td>Human capital +3.4%; friction cost +0.3%; share of the human capital loss under 50 from 47.1% to 50.2%</td><td>✓</td></tr>
+    <tr><th>Discount rate 0% or 5%</th><td>Human capital up or down, more for young deaths; friction cost unchanged</td><td>+27.9% / −12.5%; share under 50 53.5% / 43.8% (base 47.1%); friction cost 0%</td><td>✓</td></tr>
+    <tr><th>No wage growth</th><td>Human capital down (most countries have positive growth); friction cost unchanged</td><td>−14.1%; friction cost 0%</td><td>✓</td></tr>
+    <tr><th>Employment ±10%</th><td>Paid work ±10%, so human capital by the paid share (57%); friction cost ±10%</td><td>Human capital ±5.7%; friction cost −10.0% / +9.9% (rates capped at 100%)</td><td>✓</td></tr>
+    <tr><th>Unpaid time ±20%</th><td>Human capital by the unpaid share (43%) × 20%; friction cost unchanged</td><td>±8.7%; friction cost 0%</td><td>✓</td></tr>
+    <tr><th>All deaths ±10%</th><td>Every result ±10% (linear in deaths)</td><td>±10.0% for both methods</td><td>✓</td></tr>
+    <tr><th>Friction period 1 or 6 months</th><td>Friction cost × ⅓ or × 2; human capital unchanged</td><td>−66.7% / +100.0%; human capital 0%</td><td>✓</td></tr>
+    <tr><th>Elasticity 0.6 or 1.0</th><td>Friction cost ±25%; human capital unchanged</td><td>±25.0%; human capital 0%</td><td>✓</td></tr>
+    <tr><th>Retirement at 70</th><td>More deaths and years counted; share under 50 falls; friction cost rises little (few people work after 65)</td><td>Deaths +42.1%; human capital +36.5%; share under 50 38.7%; friction cost +10.9%</td><td>✓</td></tr>
+    <tr><th>Retirement at 64</th><td>Fewer deaths and years; human capital and friction cost down</td><td>Deaths −6.9%; human capital −9.5%; friction cost −6.8%</td><td>✓</td></tr>
+    </tbody></table></div>
+    <h3 style="margin-top:18px">Structural choices (scenarios)</h3>
+    <p class="small">These are choices rather than uncertain values, so they are shown as scenarios and not in the tornado plot.</p>
+    <div class="tablewrap"><table><thead><tr><th>Scenario (2024, world)</th><th>Human capital</th><th>Friction cost</th></tr></thead><tbody>
+    <tr><th>Life expectancy instead of retirement (human capital only)</th><td>US$199.8 bn (+249%)</td><td>unchanged</td></tr>
+    <tr><th>International dollars (PPP) instead of US dollars</th><td>Int$94.4 bn (+65%)</td><td>Int$1.12 bn (+60%)</td></tr>
+    <tr><th>Colon and rectum only (C18–C20), without the anus</th><td>US$55.6 bn (−3.0%)</td><td>US$0.68 bn (−3.0%)</td></tr>
+    <tr><th>Hours actually worked instead of 160 a month</th><td>US$57.0 bn (−0.6%)</td><td>unchanged</td></tr>
+    <tr><th>China: average of private and non-private earnings</th><td>US$60.8 bn (+6.1%)</td><td>US$0.73 bn (+4.1%)</td></tr>
+    <tr><th>Timing: the first earnings year at half weight, so earnings and years lost start at the same age</th><td>about −5% (independent review)</td><td>unchanged</td></tr>
+    </tbody></table></div>
+    <p class="small muted">Results: <code>data/sensitivity_2024.csv</code>; figure: <code>figures/tornado_2024.png</code>.</p>
+    <p class="small"><b>These are 2024 results.</b> For 2030 and 2035, rising incidence and mortality and the early-onset birth-cohort trend change both the number and the age of deaths, so the effect of early onset will come from the projections themselves (with and without the early-onset rise, methods section 3), not from this one-year sensitivity analysis.</p>
+  </div>
+</section>
+
+<section>
+  <div class="sectionhead"><h2>4 · Comparison with published estimates</h2><span class="tag">done</span></div>
+  <div class="col">
+    <h3>Kong et al. (2025), world 2022</h3>
+    <p class="small">The 2022 run is a reconstructed comparison: our deaths are the GLOBOCAN 2024 age pattern scaled to Kong’s totals by sex (151,101 men, 105,106 women) until the GLOBOCAN 2022 file arrives; money in 2022 US dollars (US CPI). It is a close check of the method and the economic inputs, not a replication with Kong’s own mortality data, so its agreement in deaths is imposed rather than tested.</p>
+    <div class="tablewrap"><table><thead><tr><th>World 2022, retirement 65</th><td><b>Model</b></td><td><b>Kong</b></td><td><b>Ratio</b></td></tr></thead><tbody>
+    <tr><th>Years of working life lost</th><td>2,646,057</td><td>2,666,008</td><td>0.99</td></tr>
+    <tr><th>Men, paid work (US$ bn)</th><td>20.0</td><td>19.5</td><td>1.02</td></tr>
+    <tr><th>Men, unpaid work</th><td>11.0</td><td>11.1</td><td>0.99</td></tr>
+    <tr><th>Women, paid work</th><td>8.2</td><td>7.7</td><td>1.07</td></tr>
+    <tr><th>Women, unpaid work</th><td>10.7</td><td>11.1</td><td>0.96</td></tr>
+    <tr><th>Total</th><td><b>49.8</b></td><td><b>49.5</b></td><td><b>1.01</b></td></tr>
+    </tbody></table></div>
+    <p class="small" style="margin-top:10px">From Kong’s 2022 total (US$49.5 bn) to our 2024 base case (US$57.3 bn), +US$7.8 bn: US price level 2022–2024 +3.6, more deaths (273,030 against 256,207) +3.5, employment rates 2022–2024 +0.4, and the remaining model difference +0.4. Women’s paid work (1.07) is the largest gap; the ILO gives one employment rate for ages 55–64, and we have asked Kong which age detail they used.</p>
+    <h3 style="margin-top:18px">Technical note: timing within the 5-year age group</h3>
+    <p class="small">Deaths are known only by 5-year age group, so each death needs an assumed age. Kong et al. count years of working life lost from the midpoint of the group (age + 2.5) and describe the same starting point for lost wages. Their worked example, however, assigns the wage of the age group at death for 3 years: a death at 50–54 earns 3 years at the 50–54 wage, then 5 years at 55–59 and 5 at 60–64, so 13 years of earnings against 12.5 years of life lost. The current calculator reproduces this implementation (earnings counted from age + 2), which is why it matches Kong’s totals within 1%.</p>
+    <p class="small">From release 1.0, the calculator’s main estimate counts earnings from the same midpoint as the years of life lost, so that earnings and mortality are aligned: 2.5 years at the first group’s wage, as Kong’s description says. The independent review estimates that this lowers the 2024 total by about 5%. Kong’s convention stays available as a benchmark setting for this comparison. Earnings are available only by 5-year age group, so modelling the distribution of ages at death within the group would not change the result; it becomes useful only for probabilistic simulation.</p>
+    <h3 style="margin-top:18px">Islami et al. (2026), United States 2023</h3>
+    <p class="small">Colon and rectum, paid work counted to life expectancy, as Islami. All ages (16–84): US$18.4 bn in the model (2024) against US$18.6 bn (2023 US$). <b>Deaths under 50: US$5.4 bn against US$7.1 bn, 24% lower.</b> The all-ages agreement hides this gap, which matters for the Commission’s focus on younger deaths. Per death under 50, with Islami’s own inputs under our rules: US$1,186,000 against US$1,161,000 (ratio 1.02). From Islami’s published figure to ours: education levels pooled +11%, no fringe benefits −18%, working life to 65 −14%, real wage growth with 3% discounting −18%, our own inputs −4%.</p>
+    <h3 style="margin-top:18px">Other checks</h3>
+    <p class="small">Monteiro dos Santos et al. (2026, Brazil): deaths agree within 1–6%; the value per death differs mainly through the price year and wage source. China’s earnings: ILOSTAT covers urban private firms only; averaging with state-owned firms (an option in the simulator) raises the 2022 total to US$52.9 bn.</p>
+  </div>
+</section>
+
+<section>
+  <div class="sectionhead"><h2>5 · Not yet validated, and next steps</h2><span class="tag">planned</span></div>
+  <div class="col">
+    <ul class="tight">
+      <li><b>External and predictive validation</b> are not possible: productivity loss from deaths is never observed directly, only modelled.</li>
+      <li><b>Uncertainty:</b> a probabilistic analysis (repeated runs drawing deaths, employment, earnings and unpaid time from their ranges) will give 95% uncertainty intervals, first for the 2030 and 2035 projections.</li>
+      <li><b>2022 with GLOBOCAN 2022 deaths</b>, when available, will turn the Kong comparison into a test of deaths as well.</li>
+      <li><b>Robustness of the input preparation</b> and the data points in section 1, from the independent review.</li>
+    </ul>
+  </div>
+</section>
+
+<footer class="col refs">
+  <div><b style="color:var(--fg)">References</b></div>
+  <div>Eddy DM, Hollingworth W, Caro JJ, et al. Model transparency and validation: a report of the ISPOR-SMDM Modeling Good Research Practices Task Force-7. <i>Value Health</i> 2012;15:843–50.</div>
+  <div>Vemer P, Corro Ramos I, van Voorn GAK, Al MJ, Feenstra TL. AdViSHE: a validation-assessment tool of health-economic models for decision makers and model users. <i>Pharmacoeconomics</i> 2016;34:349–61.</div>
+  <div>Kong YC, et al. Global paid and unpaid productivity losses due to cancer-related mortality. <i>JNCI</i> 2025;117(12):2612–20.</div>
+  <div>Islami F, Zhao J, Lee D, et al. Lost earnings from young-onset colorectal cancer mortality, United States. <i>JNCI</i> 2026. doi:10.1093/jnci/djag379.</div>
+  <div>Monteiro dos Santos JE, Pearce A, Migowski A, et al. Regional inequalities in mortality from colorectal cancer and its indirect economic impact in Brazil from 2001 to 2030. <i>Lancet Reg Health Am</i> 2026;55:101383.</div>
+  <div>United Nations, Department of Economic and Social Affairs, Population Division. World Population Prospects 2024.</div>
+</footer>
+</div></div>
+<footer class="site-footer"><div class="wrap row"><span>Lancet Commission on Colorectal Cancer · Burden of disease work stream</span><span>Working draft · not for citation · <a href="index.html">OncoSystems Hub</a></span></div></footer>
+<script>document.addEventListener("click",function(e){document.querySelectorAll("details.pop[open]").forEach(function(d){if(!d.contains(e.target))d.removeAttribute("open")})});</script>
+</body>
+</html>

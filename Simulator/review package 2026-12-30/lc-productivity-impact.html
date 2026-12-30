@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Productivity Loss Calculator — Lancet Commission · OncoSystems Hub</title>
+<meta name="description" content="Productivity loss from colorectal cancer deaths in 2024: human capital, opportunity cost and friction cost.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lancet.css">
+<style>
+.ctl .seg{display:flex}.ctl .seg button{flex:1 1 auto}
+.pop{position:relative;display:inline-block;vertical-align:middle}
+.pop>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:10px;border:1px solid var(--teal);color:var(--teal);font-size:.75rem;font-weight:700;line-height:1;text-transform:none;letter-spacing:0}
+.pop>summary::-webkit-details-marker{display:none}
+.pop[open]>summary{background:var(--teal);color:#fff}
+.pop>.pop-body{position:absolute;z-index:30;top:26px;left:0;width:min(420px,80vw);background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(14,37,69,.16);padding:14px 16px;font-size:.84rem;font-weight:400;line-height:1.45;color:var(--ink);text-transform:none;letter-spacing:0}
+.pop.right>.pop-body{left:auto;right:0}
+.kpi.hcm{border-top:5px solid var(--teal)}.kpi.hcm .v{color:var(--teal)!important}
+.kpi.fcm{border-top:5px solid var(--accent-d)}.kpi.fcm .v{color:#9a6a0b!important}
+th.hcm{background:#e6edf7;color:var(--teal)}th.fcm{background:#fbf0d6;color:#8a5d06}
+.key{display:inline-flex;align-items:center;gap:6px;margin-right:16px}.key i{width:12px;height:12px;border-radius:2px;display:inline-block}
+.panel-r[hidden]{display:none}
+.flow4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.flow4 div{border:1px solid var(--line);border-top:4px solid var(--teal);border-radius:8px;padding:8px 9px;font-size:.78rem;line-height:1.35}
+.flow4 b{display:block;font-size:.8rem;margin-bottom:3px}
+</style>
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<script src="lancet-nav.js"></script>
+<script src="data/sim_inputs.js"></script>
+<script src="sim_engine.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="brand" href="index.html"><img src="logo-symbol.png" alt=""><span><span class="wm">Onco<span style="font-weight:600">Systems</span> <span class="hub">Hub</span></span><small>Health systems intelligence for better cancer care</small></span></a>
+  </div>
+</header>
+<div id="lc-nav"></div>
+<main>
+<div class="page-head"><div class="wrap">
+  <span class="eyebrow">Lancet Commission on Colorectal Cancer</span>
+  <h1>Productivity Loss Calculator</h1>
+  <p class="lede">The value of paid and unpaid work lost through colorectal cancer deaths in one year, by country, region or for the world.</p>
+  <p class="small" style="max-width:70ch;margin-top:10px">Based on Kong et al. (JNCI 2025): paid work is valued with the <b>human capital method</b> (the earnings a person would have made) and unpaid work with the <b>opportunity cost method</b> (unpaid hours valued at the person’s own wage). The <b>friction cost method</b>, which counts only the output lost until a worker is replaced (paid work only), is shown alongside. All figures are production losses, not the full welfare cost of a death.</p>
+  <div class="status"><span class="tag review">Under review</span><span id="st-line">Base year 2024</span></div>
+</div></div>
+
+<div class="wrap">
+
+<div class="section"><div class="card">
+  <div class="controls">
+    <div class="ctl"><span class="lbl">Year <details class="pop"><summary aria-label="About the year">i</summary><div class="pop-body"><b>2024</b> is the base year: GLOBOCAN 2024 deaths, 2024 US dollars.<br><br><b>2022</b> is Kong et al.’s year, for a reconstructed comparison: the GLOBOCAN 2024 age pattern scaled to Kong’s 2022 totals by sex, not the original 2022 deaths (until the GLOBOCAN 2022 file is added), in 2022 US dollars.<br><br><b>2030 and 2035</b>: projections, the next stage.</div></details></span><div class="seg" id="c-year" role="group"><button type="button" data-v="2022" aria-pressed="false">2022</button><button type="button" data-v="2024" aria-pressed="true">2024</button><button type="button" data-v="2030" aria-pressed="false" disabled title="Projection, next stage" style="color:var(--muted);cursor:not-allowed">2030</button><button type="button" data-v="2035" aria-pressed="false" disabled title="Projection, next stage" style="color:var(--muted);cursor:not-allowed">2035</button></div></div>
+    <div class="ctl"><span class="lbl">Years counted up to <details class="pop" id="le-pop"><summary aria-label="About the time horizon">i</summary><div class="pop-body"><b>Retirement age</b> (default, as Kong): working years from the age of death to the retirement age; deaths before that age count.<br><br><b>Life expectancy</b> (as Islami): deaths at ages 15–84, each counted to the remaining life expectancy at that age (UN World Population Prospects 2024). After 65, paid work at the ILO employment rate for ages 65+, unpaid work at the 60–64 level. Friction cost is the same under both.</div></details></span><div class="seg" id="c-hor" role="group"><button type="button" data-v="ret" aria-pressed="true">Retirement age</button><button type="button" data-v="le" aria-pressed="false">Life expectancy</button></div><div id="ret-box" style="margin-top:10px"><label for="c-ret">Retirement age: <b id="c-ret-v">65</b></label><input id="c-ret" type="range" min="64" max="70" step="1" value="65" style="width:100%"></div></div>
+    <div class="ctl"><span class="lbl">Work counted <details class="pop"><summary aria-label="About work counted">i</summary><div class="pop-body"><b>Paid work</b>: human capital method, the earnings the person would have made (employment rate × earnings).<br><br><b>Unpaid work</b>: opportunity cost method, hours of care and household work valued at the person’s own wage (monthly earnings ÷ 160 hours). Friction cost covers paid work only.</div></details></span><div class="seg" id="c-work" role="group"><button type="button" data-v="paid" aria-pressed="false">Paid</button><button type="button" data-v="unpaid" aria-pressed="false">Unpaid</button><button type="button" data-v="both" aria-pressed="true">Both</button></div></div>
+    <div class="ctl"><label for="c-area">Area</label><select id="c-area"></select></div>
+    <div class="ctl"><span class="lbl">Currency <details class="pop right"><summary aria-label="About currency">i</summary><div class="pop-body"><b>US dollars</b>: national earnings in local currency, brought to 2024 prices with the national GDP deflator and converted at the 2024 market exchange rate (World Bank).<br><br><b>International dollars</b>: the same values converted with purchasing power parities (World Bank, 2024) instead of exchange rates, so that a dollar buys the same amount everywhere. This raises the loss in countries with low price levels.</div></details></span><div class="seg" id="c-cur" role="group"><button type="button" data-v="usd" aria-pressed="true">US dollars</button><button type="button" data-v="intd" aria-pressed="false">International dollars (PPP)</button></div></div>
+  </div>
+  <details style="margin-top:16px"><summary class="small" style="cursor:pointer;color:var(--teal);font-weight:600">More settings</summary>
+    <div class="controls" style="margin-top:14px">
+      <div class="ctl"><span class="lbl">Losses counted</span><div class="small"><label><input type="checkbox" checked disabled> Premature death</label><br><label style="color:var(--muted)"><input type="checkbox" disabled> Absenteeism (planned)</label><br><label style="color:var(--muted)"><input type="checkbox" disabled> Presenteeism (planned)</label><br><label style="color:var(--muted)"><input type="checkbox" disabled> Informal care by family (to decide)</label></div></div>
+      <div class="ctl"><span class="lbl">Sites</span><div class="small" id="c-sites"><label><input type="checkbox" value="c" checked> Colon (C18)</label><br><label><input type="checkbox" value="r" checked> Rectum (C19–20)</label><br><label><input type="checkbox" value="a" checked> Anus (C21), included in GLOBOCAN’s colorectum and in Kong</label></div></div>
+      <div class="ctl"><span class="lbl">Real wage growth</span><div class="seg" id="c-growth" role="group"><button type="button" data-v="1" aria-pressed="true">On</button><button type="button" data-v="0" aria-pressed="false">Off</button></div></div>
+      <div class="ctl"><label for="c-disc">Discount rate</label><select id="c-disc"><option value="0">0%</option><option value="0.03" selected>3%</option><option value="0.05">5%</option></select></div>
+      <div class="ctl"><label for="c-fp">Friction period</label><select id="c-fp"><option value="1">1 month</option><option value="3" selected>3 months</option><option value="6">6 months</option></select></div>
+      <div class="ctl"><label for="c-el">Friction cost: elasticity <details class="pop right"><summary aria-label="About elasticity">i</summary><div class="pop-body">Share of a lost worker’s output that is really lost during the friction period. Koopmanschap et al. use 0.8: other workers absorb part of the work.</div></details></label><select id="c-el"><option value="0.6">0.6</option><option value="0.7">0.7</option><option value="0.8" selected>0.8</option><option value="0.9">0.9</option><option value="1">1.0</option></select></div>
+      <div class="ctl"><span class="lbl">Hourly value of unpaid time</span><div class="seg" id="c-hours" role="group"><button type="button" data-v="kong" aria-pressed="true">160 hours a month (Kong)</button><button type="button" data-v="actual" aria-pressed="false">Hours actually worked</button></div></div>
+      <div class="ctl"><span class="lbl">China's earnings</span><div class="seg" id="c-alt" role="group"><button type="button" data-v="0" aria-pressed="true">ILOSTAT, as Kong</button><button type="button" data-v="1" aria-pressed="false">Average with state-owned firms</button></div></div>
+    </div>
+    <div style="margin-top:14px"><span class="small" style="font-weight:600">How the loss is calculated</span>
+      <div class="flow4"><div><b>1 · Deaths</b>By country, sex and 5-year age, GLOBOCAN 2024</div><div><b>2 · Years lost</b>From the age of death to retirement (or life expectancy)</div><div><b>3 · Value of each year</b>Paid: employment × earnings. Unpaid: unpaid hours × own wage</div><div><b>4 · Add up</b>With real wage growth, discounted. Friction cost: friction period × elasticity, paid work only</div></div></div>
+    <p class="small muted" style="margin-top:10px">Defaults follow Kong et al. Validation and details: <a href="lc-productivity-methods.html">methods</a>.</p>
+  </details>
+</div></div>
+
+<div class="section grid g4">
+  <div class="kpi"><span class="k">Deaths counted</span><span class="v" id="k-deaths">—</span><span class="s" id="k-deaths-s">ages 15 to retirement</span></div>
+  <div class="kpi"><span class="k">Years of working life lost</span><span class="v" id="k-ypll">—</span><span class="s" id="k-ypll-s">—</span></div>
+  <div class="kpi hcm"><span class="k">Productivity loss: human capital method</span><span class="v" id="k-hc">—</span><span class="s" id="k-hc-s">—</span></div>
+  <div class="kpi fcm"><span class="k">Productivity loss: friction cost method</span><span class="v" id="k-fc">—</span><span class="s" id="k-fc-s">—</span></div>
+</div>
+
+<div class="section"><div class="card">
+  <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:10px">
+    <div class="seg" id="r-tab" role="tablist"><button type="button" data-v="map" aria-pressed="true">Map</button><button type="button" data-v="sex" aria-pressed="false">By sex and age</button><button type="button" data-v="groups" aria-pressed="false">By HDI tier and region</button><button type="button" data-v="time" aria-pressed="false">Over time</button></div>
+    <div class="small"><span class="key"><i style="background:var(--teal)"></i>Human capital method (paid work; unpaid work by opportunity cost)</span><span class="key"><i style="background:var(--accent-d)"></i>Friction cost method (paid work)</span></div>
+  </div>
+  <div class="panel-r" id="p-map">
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between"><h3 id="m-title" style="margin:0">Productivity loss by country</h3>
+    <div style="display:flex;gap:12px;flex-wrap:wrap"><div class="ctl" style="min-width:200px"><span class="lbl">Method</span><div class="seg" id="m-meth" role="group"><button type="button" data-v="hc" aria-pressed="true">Human capital</button><button type="button" data-v="fc" aria-pressed="false">Friction cost</button></div></div><div class="ctl" style="min-width:200px"><label for="m-metric">Map shows</label><select id="m-metric"><option value="pct">Loss as % of GDP (estimated)</option><option value="total">Total loss</option><option value="per">Loss per death</option></select></div></div></div>
+    <div id="map" style="position:relative;width:100%;aspect-ratio:2.3/1;min-height:240px;margin-top:8px"><p class="small muted" id="map-msg">Loading map…</p></div>
+    <div id="map-legend" class="small muted" style="margin-top:6px"></div>
+    <p class="small muted" id="m-note" style="margin-top:4px"></p>
+  </div>
+  <div class="panel-r" id="p-sex" hidden>
+    <h3 id="t-title" style="margin-top:0">By sex and age at death</h3>
+    <p class="small muted" id="t-note"></p>
+    <div class="tablewrap"><table class="hdi"><thead><tr><th></th><th></th><th></th><th class="hcm" colspan="3">Human capital method</th><th class="fcm" colspan="2">Friction cost method</th></tr><tr><th></th><th>Deaths</th><th>Years lost</th><th class="hcm">Paid work</th><th class="hcm">Unpaid work</th><th class="hcm">Loss per death</th><th class="fcm">Loss</th><th class="fcm">Loss per death</th></tr></thead><tbody id="t-sex"></tbody></table></div>
+  </div>
+  <div class="panel-r" id="p-groups" hidden>
+    <h3 style="margin-top:0">World, by HDI tier and region</h3>
+    <p class="small muted">Same settings as above.</p>
+    <div class="tablewrap"><table class="hdi"><thead><tr><th></th><th></th><th></th><th class="hcm" colspan="2">Human capital method</th><th class="fcm" colspan="2">Friction cost method</th></tr><tr><th></th><th>Deaths</th><th>% under 50</th><th class="hcm">Loss</th><th class="hcm">% under 50</th><th class="fcm">Loss</th><th class="fcm">% under 50</th></tr></thead><tbody id="t-groups"></tbody></table></div>
+  </div>
+  <div class="panel-r" id="p-time" hidden>
+    <h3 style="margin-top:0">Share under 50, over time</h3>
+    <div class="ctl" style="max-width:520px;margin-bottom:10px"><span class="lbl">Share under 50 of</span><div class="seg" id="o-meas" role="group"><button type="button" data-v="deaths" aria-pressed="true">Deaths</button><button type="button" data-v="hc" aria-pressed="false">Human capital loss</button><button type="button" data-v="fc" aria-pressed="false">Friction cost loss</button></div></div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:6px"><div id="o-ch1" style="flex:1 1 320px;min-width:300px"></div><div id="o-ch2" style="flex:1 1 320px;min-width:300px"></div></div>
+    <p class="small muted" style="margin:0 0 12px">Charts show the area selected above. Money is in constant 2024 prices, so the trend shows change in burden, not inflation. 95% uncertainty intervals come with the projections.</p>
+    <div class="tablewrap"><table class="hdi"><thead><tr><th></th><th>2022<br><span class="small muted" style="font-weight:400">data requested</span></th><th>2024<br><span class="small muted" style="font-weight:400">base year</span></th><th>2030<br><span class="small muted" style="font-weight:400">projection</span></th><th>2035<br><span class="small muted" style="font-weight:400">projection</span></th></tr></thead><tbody id="t-time"></tbody></table></div>
+    <p class="small muted" style="margin-top:8px"><b>2022</b> waits for GLOBOCAN 2022 deaths by age, which we have asked Kong et al. for; it stays empty if they are not available. <b>2030 and 2035</b> depend on extrapolating incidence and mortality, including the early-onset birth-cohort trend, and come in the next stage. Same settings as above.</p>
+  </div>
+</div></div>
+
+<div class="section"><div class="card"><h3>Sources</h3>
+<ul class="small muted" style="margin:6px 0 0;padding-left:1.1em;display:grid;gap:4px">
+<li><b>Deaths:</b> GLOBOCAN 2024, by country, site, sex and 5-year age (International Agency for Research on Cancer).</li>
+<li><b>Population and life tables:</b> UN World Population Prospects 2024.</li>
+<li><b>Employment:</b> ILO modelled estimates (Nov 2026): labour force participation and unemployment by sex and age (ILOSTAT EAP_2WAP, UNE_2EAP).</li>
+<li><b>Earnings:</b> ILOSTAT mean nominal monthly earnings of employees (EAR_4MTH) and earnings by sex and age (EAR_EMTA_SEX_AGE); countries without data from World Bank GDP per capita. China, alternative: National Bureau of Statistics, average wages of urban units, 2021.</li>
+<li><b>Hours actually worked</b> (option): ILOSTAT HOW_TEMP_SEX_AGE.</li>
+<li><b>Unpaid work:</b> UN SDG indicator 5.4.1 time-use surveys; UN Women / Pardee estimates 2023 (Hanna et al. 2023).</li>
+<li><b>Real wage growth 2012–2021:</b> ILOSTAT earnings deflated by national consumer prices (World Bank).</li>
+<li><b>Prices and currency:</b> World Bank exchange rates, GDP deflators, purchasing power parities and GDP per capita; US consumer price index.</li>
+<li><b>Regions for filling gaps:</b> UN subregions as in Kong et al. (2025), supplement Table S1; World Bank regions; UNDP HDI tiers.</li>
+<li><b>Map:</b> Natural Earth country outlines (world-atlas).</li>
+<li><b>Method:</b> Kong YC, et al. <i>JNCI</i> 2025;117:2612–20; Koopmanschap MA, et al. <i>J Health Econ</i> 1995;14:171–89; validation against Islami F, et al. <i>JNCI</i> 2026. Full description: <a href="lc-productivity-methods.html">methods</a>.</li>
+</ul></div></div>
+</div>
+</main>
+
+<footer class="site-footer"><div class="wrap row"><span>Lancet Commission on Colorectal Cancer · Burden of disease work stream</span><span>Working draft · not for citation · <a href="index.html">OncoSystems Hub</a></span></div></footer>
+<script>
+(function () {
+  var SIM = window.SIM_INPUTS, M = SIM.meta, E = window.SimEngine;
+  var ISOS = Object.keys(SIM.countries);
+  var TIERS = {vhigh: "Very high HDI", high: "High HDI", medium: "Medium HDI", low: "Low HDI"};
+  var st = {year: 2024, elast: 0.8, ret: 65, work: "both", area: "W", sites: ["c", "r", "a"], growth: true, disc: 0.03, fp: 3, intd: false, hours: "kong", altEarn: false, horizon: "ret"};
+
+  function areaIsos(a) {
+    if (a === "W") return ISOS;
+    var t = a.slice(0, 2), v = a.slice(2);
+    return ISOS.filter(function (i) { var c = SIM.countries[i]; return t === "T:" ? c.tier === v : t === "R:" ? c.region === v : i === v; });
+  }
+  function areaName(a) {
+    if (a === "W") return "World";
+    var t = a.slice(0, 2), v = a.slice(2);
+    return t === "T:" ? TIERS[v] || v : t === "R:" ? v : SIM.countries[v].name;
+  }
+  // area menu
+  var sel = document.getElementById("c-area"), html = '<option value="W">World</option><optgroup label="HDI tier">';
+  Object.keys(TIERS).forEach(function (t) { if (ISOS.some(function (i) { return SIM.countries[i].tier === t; })) html += '<option value="T:' + t + '">' + TIERS[t] + '</option>'; });
+  html += '</optgroup><optgroup label="World Bank region">';
+  Array.from(new Set(ISOS.map(function (i) { return SIM.countries[i].region; }))).filter(Boolean).sort().forEach(function (r) { html += '<option value="R:' + r + '">' + r + '</option>'; });
+  html += '</optgroup><optgroup label="Country">';
+  ISOS.slice().sort(function (a, b) { return SIM.countries[a].name.localeCompare(SIM.countries[b].name); }).forEach(function (i) { html += '<option value="C:' + i + '">' + SIM.countries[i].name + '</option>'; });
+  sel.innerHTML = html + '</optgroup>';
+
+  function opts() {
+    return {year: st.year, ret: st.ret, sites: st.sites, paid: st.work !== "unpaid", unpaid: st.work !== "paid", growth: st.growth, disc: st.disc, fp: st.fp, elast: st.elast, intd: st.intd, hours: st.hours, altEarn: st.altEarn, horizon: st.horizon};
+  }
+  var cur = function () { return st.year + (st.intd ? " international $" : " US$"); };
+  function money(v) {
+    var a = Math.abs(v), s = st.intd ? "Int$" : "US$";
+    if (a >= 1e9) return s + (v / 1e9).toFixed(2) + " bn";
+    if (a >= 1e6) return s + (v / 1e6).toFixed(1) + " m";
+    return s + Math.round(v).toLocaleString("en-US");
+  }
+  var num = function (v) { return Math.round(v).toLocaleString("en-US"); };
+  var per = function (v, d) { return d > 0 ? money(v / d) : "—"; };
+  function sum(a, b) { var o = {}; E.KEYS.forEach(function (k) { o[k] = a[k] + b[k]; }); return o; }
+
+  function render() {
+    document.getElementById("c-ret-v").textContent = st.ret;
+    document.getElementById("ret-box").style.display = st.horizon === "ret" ? "" : "none";
+    var o = opts(), r = E.calcArea(SIM, areaIsos(st.area), o), T = r.total;
+    var hc = T.hc_paid + T.hc_unpaid, nm = areaName(st.area);
+    document.getElementById("k-deaths").textContent = num(T.deaths);
+    document.getElementById("k-deaths-s").textContent = nm + ", " + st.year + (st.horizon === "le" ? ", ages 15–84" : ", ages 15 to " + (st.ret - 1));
+    document.getElementById("k-ypll").textContent = num(T.ypll);
+    document.getElementById("k-ypll-s").textContent = T.deaths > 0 ? (T.ypll / T.deaths).toFixed(1) + " years per death" : "—";
+    document.getElementById("k-hc").textContent = money(hc);
+    document.getElementById("k-hc-s").textContent = per(hc, T.deaths) + " per death · " + (st.work === "both" ? "paid and unpaid work" : st.work === "paid" ? "paid work" : "unpaid work") + " · " + cur();
+    document.getElementById("k-fc").textContent = o.paid ? money(T.fc) : "n/a";
+    document.getElementById("k-fc-s").textContent = o.paid ? per(T.fc, T.deaths) + " per death · paid work, " + st.fp + " month" + (st.fp > 1 ? "s" : "") + " × " + st.elast + " · " + cur() : "covers paid work only";
+    ["k-deaths", "k-ypll"].forEach(function (id) { document.getElementById(id).style.color = "var(--ink)"; });
+    // by sex and age
+    var rows = "", mk = function (lab, x, tot) {
+      var h = x.hc_paid + x.hc_unpaid;
+      return '<tr' + (tot ? ' class="tot"' : '') + '><th>' + lab + '</th><td>' + num(x.deaths) + '</td><td>' + num(x.ypll) + '</td><td>' + (o.paid ? money(x.hc_paid) : "—") + '</td><td>' + (o.unpaid ? money(x.hc_unpaid) : "—") +
+        '</td><td>' + per(h, x.deaths) + '</td><td>' + (o.paid ? money(x.fc) : "n/a") + '</td><td>' + (o.paid ? per(x.fc, x.deaths) : "n/a") + '</td></tr>';
+    };
+    ["Male", "Female"].forEach(function (s) {
+      var lab = s === "Male" ? "Men" : "Women";
+      rows += mk(lab + ", under 50", r[s].u50) + mk(lab + ", 50 and over", r[s].o50) + mk(lab + ", all", sum(r[s].u50, r[s].o50), true);
+    });
+    rows += mk("Both sexes", T, true);
+    document.getElementById("t-sex").innerHTML = rows;
+    document.getElementById("t-title").textContent = "By sex and age at death: " + nm + ", " + st.year;
+    var siteTxt = st.sites.map(function (k) { return M.sites[k]; }).join(", ");
+    document.getElementById("t-note").textContent = "Deaths: " + (st.year === 2022 ? M.deaths_2022_source : "GLOBOCAN 2024") + ". Sites: " + (siteTxt || "none selected") +
+      (st.horizon === "le" ? ". Years counted to remaining life expectancy; " : ". Retirement at " + st.ret + "; ") + (st.growth ? "real wage growth on" : "no wage growth") + "; " + Math.round(st.disc * 100) + "% discount. Money in " + cur() + (st.intd ? " (World Bank PPP; countries without a usable PPP take the median of their region and HDI tier)" : "") + ".";
+    // groups
+    var g = "", grow = function (lab, a, tot) {
+      var x = E.calcArea(SIM, areaIsos(a), o), t = x.total, h = t.hc_paid + t.hc_unpaid;
+      var u = sum(x.Male.u50, x.Female.u50), hu = u.hc_paid + u.hc_unpaid;
+      var pc = function (a, b) { return b > 0 ? Math.round(100 * a / b) + "%" : "—"; };
+      return '<tr' + (tot ? ' class="tot"' : '') + '><th>' + lab + '</th><td>' + num(t.deaths) + '</td><td>' + pc(u.deaths, t.deaths) + '</td><td>' + money(h) + '</td><td>' + pc(hu, h) +
+        '</td><td>' + (o.paid ? money(t.fc) : "n/a") + '</td><td>' + (o.paid ? pc(u.fc, t.fc) : "—") + '</td></tr>';
+    };
+    Object.keys(TIERS).forEach(function (t) { if (areaIsos("T:" + t).length) g += grow(TIERS[t], "T:" + t); });
+    Array.from(new Set(ISOS.map(function (i) { return SIM.countries[i].region; }))).filter(Boolean).sort().forEach(function (rg) { g += grow(rg, "R:" + rg); });
+    g += grow("World", "W", true);
+    document.getElementById("t-groups").innerHTML = g;
+    // over time: share under 50, 2024 computed; other years placeholders
+    var o24 = opts(); o24.year = 2024;
+    var pend = '<td class="muted">pending</td>', tm = "", trow = function (lab, a, tot) {
+      var x = E.calcArea(SIM, areaIsos(a), o24), t = x.total, u = sum(x.Male.u50, x.Female.u50), v;
+      if (st.oMeas === "hc") v = [u.hc_paid + u.hc_unpaid, t.hc_paid + t.hc_unpaid];
+      else if (st.oMeas === "fc") v = o24.paid ? [u.fc, t.fc] : [0, 0];
+      else v = [u.deaths, t.deaths];
+      return '<tr' + (tot ? ' class="tot"' : '') + '><th>' + lab + '</th>' + pend + '<td>' + (v[1] > 0 ? Math.round(100 * v[0] / v[1]) + "%" : "—") + '</td>' + pend + pend + '</tr>';
+    };
+    Object.keys(TIERS).forEach(function (t) { if (areaIsos("T:" + t).length) tm += trow(TIERS[t], "T:" + t); });
+    Array.from(new Set(ISOS.map(function (i) { return SIM.countries[i].region; }))).filter(Boolean).sort().forEach(function (rg) { tm += trow(rg, "R:" + rg); });
+    tm += trow("World", "W", true);
+    document.getElementById("t-time").innerHTML = tm;
+    // over time: two charts for the selected area (2024 only until other years exist)
+    var xa = E.calcArea(SIM, areaIsos(st.area), o24), xt = xa.total, xu = sum(xa.Male.u50, xa.Female.u50), sh, tv, col, tl, tf;
+    if (st.oMeas === "hc") { tv = xt.hc_paid + xt.hc_unpaid; sh = tv > 0 ? 100 * (xu.hc_paid + xu.hc_unpaid) / tv : null; col = "#16345f"; tl = "Human capital loss, " + (st.intd ? "2024 international $" : "2024 US$"); tf = money; }
+    else if (st.oMeas === "fc") { tv = o24.paid ? xt.fc : 0; sh = tv > 0 ? 100 * xu.fc / tv : null; col = "#b87f17"; tl = "Friction cost loss, " + (st.intd ? "2024 international $" : "2024 US$"); tf = money; }
+    else { tv = xt.deaths; sh = tv > 0 ? 100 * xu.deaths / tv : null; col = "#333333"; tl = "Deaths"; tf = num; }
+    var aname = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : "World";
+    var chart = function (title, v, fmt, ymax, afmt) {
+      var W = 340, H = 220, L = 52, R = 30, T = 48, B = 30, yrs = [2022, 2024, 2030, 2035];
+      var X = function (y) { return L + 18 + (y - 2022) / 13 * (W - L - R - 18); }, Y = function (q) { return H - B - q / ymax * (H - T - B); };
+      var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="' + title + ', ' + aname + ', 2024: ' + (v == null ? "none" : fmt(v)) + '; other years pending" style="font:11px Inter,system-ui,sans-serif">';
+      s += '<text x="0" y="13" font-size="12.5" font-weight="600" fill="#1d2b3a">' + title + '</text><text x="0" y="27" fill="#6b6b6b">' + aname + '</text>';
+      [0, 0.5, 1].forEach(function (f) { var q = f * ymax, yy = Y(q); s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" stroke="#e4e4e4"/><text x="' + (L - 6) + '" y="' + (yy + 4) + '" text-anchor="end" fill="#6b6b6b">' + afmt(q) + '</text>'; });
+      yrs.forEach(function (y) {
+        var xx = X(y);
+        s += '<text x="' + xx + '" y="' + (H - 10) + '" text-anchor="middle" fill="#1d2b3a">' + y + '</text>';
+        if (y === 2024 && v != null) s += '<circle cx="' + xx + '" cy="' + Y(v) + '" r="6" fill="' + col + '"/><text x="' + (xx + 10) + '" y="' + (Y(v) - 8) + '" fill="' + col + '" font-weight="600">' + fmt(v) + '</text>';
+        else if (y !== 2024) s += '<circle cx="' + xx + '" cy="' + (H - B - 6) + '" r="5" fill="none" stroke="#9a9a9a" stroke-dasharray="2 2"/><text x="' + xx + '" y="' + (H - B - 16) + '" text-anchor="middle" fill="#6b6b6b" font-size="10">' + (y === 2022 ? "requested" : "projection") + '</text>';
+      });
+      return s + '</svg>';
+    };
+    var nice = function (v) { if (!(v > 0)) return 1; var e = Math.pow(10, Math.floor(Math.log10(v))), m = v / e; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * e; };
+    document.getElementById("o-ch1").innerHTML = chart("Share under 50: " + tl.split(",")[0].toLowerCase(), sh, function (q) { return Math.round(q) + "%"; }, sh != null ? Math.max(50, Math.ceil(sh * 1.25 / 10) * 10) : 100, function (q) { return Math.round(q) + "%"; });
+    document.getElementById("o-ch2").innerHTML = chart("Total: " + tl.charAt(0).toLowerCase() + tl.slice(1), tv, function (q) { return q === 0 ? "0" : tf(q); }, nice(tv * 1.3), function (q) {
+      if (q === 0) return "0"; if (st.oMeas === "deaths") return q >= 1e6 ? (q / 1e6) + "m" : q >= 1e3 ? (q / 1e3) + "k" : String(q);
+      return q >= 1e9 ? (q / 1e9) + " bn" : q >= 1e6 ? (q / 1e6) + " m" : q >= 1e3 ? (q / 1e3) + "k" : String(q); });
+    document.getElementById("st-line").textContent = st.year === 2024 ? "Base year 2024" : st.year + ", for comparison with Kong et al.";
+    if (st.tab !== "sex" && st.tab !== "groups" && st.tab !== "time") drawMap();
+  }
+
+
+  // ---------- world map ----------
+  var WORLD = null, mapState = "idle";
+  function loadWorld() {
+    if (mapState !== "idle") return; mapState = "loading";
+    if (!window.d3 || !window.topojson) { mapState = "failed"; document.getElementById("map-msg").textContent = "The map needs an internet connection (d3 and the world outline load from a public CDN)."; return; }
+    d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json").then(function (w) { WORLD = w; mapState = "ready"; drawMap(); })
+      .catch(function () { mapState = "failed"; document.getElementById("map-msg").textContent = "The world outline could not be loaded."; });
+  }
+  var BY_M49 = {}; ISOS.forEach(function (i) { if (SIM.countries[i].m49) BY_M49[SIM.countries[i].m49] = i; });
+  function mapValues() {
+    var o = opts(), metric = document.getElementById("m-metric").value, out = {};
+    ISOS.forEach(function (i) {
+      var c = SIM.countries[i], t = E.calc(c, M, o).total, h = st.mapMeth === "fc" ? (o.paid ? t.fc : 0) : t.hc_paid + t.hc_unpaid, v = null;
+      if (metric === "total") v = h;
+      else if (metric === "per") v = t.deaths > 0 ? h / t.deaths : null;
+      else if (c.gdp24_bn) { var gdp = c.gdp24_bn * 1e9 * (st.year === 2022 ? M.us22 : 1) / (st.intd ? c.plr[String(st.year)] : 1); v = 100 * h / gdp; }
+      out[i] = {v: v, h: h, d: t.deaths};
+    });
+    return {metric: metric, vals: out};
+  }
+  function fmt(metric, v) { return v == null ? "no data" : metric === "pct" ? (v >= 0.01 ? v.toFixed(2) : Number(v.toPrecision(2)).toString()) + "% of GDP" : money(v); }
+  function drawMap() {
+    var box = document.getElementById("map");
+    if (mapState !== "ready") { loadWorld(); return; }
+    var mv = mapValues(), metric = mv.metric;
+    var W = box.clientWidth || 900, H = Math.round(W / 2);
+    var feats = topojson.feature(WORLD, WORLD.objects.countries).features.filter(function (f) { return f.id !== "010"; });
+    var proj = d3.geoNaturalEarth1().fitSize([W, H], {type: "FeatureCollection", features: feats}), path = d3.geoPath(proj);
+    var vs = ISOS.map(function (i) { return mv.vals[i].v; }).filter(function (v) { return v != null && v > 0; });
+    var cols = st.mapMeth === "fc" ? ["#fbf0d6", "#f5dca3", "#efc56c", "#dca33a", "#b87f17", "#8a5d06"] : ["#e6edf7", "#c3d3ea", "#94b0d6", "#5f86bb", "#335f99", "#16345f"];
+    var q = d3.scaleQuantile().domain(vs).range(cols);
+    box.innerHTML = "";
+    var svg = d3.select(box).append("svg").attr("viewBox", "0 0 " + W + " " + H).attr("width", "100%").attr("role", "img")
+      .attr("aria-label", "World map of " + document.getElementById("m-metric").selectedOptions[0].text.toLowerCase() + " from colorectal cancer deaths");
+    svg.selectAll("path").data(feats).enter().append("path").attr("d", path)
+      .attr("fill", function (f) { var i = BY_M49[f.id], x = i && mv.vals[i]; return x && x.v != null && x.v > 0 ? q(x.v) : "#ece9e2"; })
+      .attr("stroke", "#ffffff").attr("stroke-width", 0.5)
+      .append("title").text(function (f) { var i = BY_M49[f.id]; if (!i) return (f.properties && f.properties.name) || ""; var x = mv.vals[i];
+        return SIM.countries[i].name + ": " + fmt(metric, x.v) + (metric !== "total" ? " · total " + money(x.h) : "") + " · " + num(x.d) + " deaths"; });
+    var th = q.quantiles(), lab = [];
+    cols.forEach(function (c, k) { var lo = k === 0 ? d3.min(vs) : th[k - 1], hi = k === cols.length - 1 ? d3.max(vs) : th[k];
+      lab.push('<span style="display:inline-flex;align-items:center;gap:6px;margin-right:14px"><span style="width:14px;height:14px;background:' + c + ';display:inline-block;border-radius:2px"></span>' + fmt(metric, lo) + " – " + fmt(metric, hi) + "</span>"); });
+    lab.push('<span style="display:inline-flex;align-items:center;gap:6px"><span style="width:14px;height:14px;background:#ece9e2;display:inline-block;border-radius:2px"></span>no data</span>');
+    document.getElementById("map-legend").innerHTML = lab.join("");
+    document.getElementById("m-title").textContent = "Productivity loss by country, " + st.year + ": " + (st.mapMeth === "fc" ? "friction cost method" + (opts().paid ? "" : " (covers paid work only)") : "human capital method");
+    document.getElementById("m-note").textContent = "Same settings as above; colours show six equal-count groups of countries. Hover a country for its values." +
+      (metric === "pct" ? " GDP is estimated: " + M.gdp_note + "." : "") + " Small territories are not drawn at this scale.";
+  }
+  document.getElementById("m-metric").addEventListener("change", drawMap);
+  window.addEventListener("resize", function () { if (mapState === "ready") drawMap(); });
+
+  // ---------- time horizon ----------
+  var HAS_LE = ISOS.every(function (i) { return SIM.countries[i].LE; });
+  if (!HAS_LE) {
+    var leb = document.querySelector('#c-hor button[data-v="le"]'); leb.disabled = true; leb.title = "Life tables still to be added";
+  }
+  function seg(id, fn) {
+    document.getElementById(id).addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b || b.disabled) return;
+      this.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      fn(b.getAttribute("data-v")); render();
+    });
+  }
+  seg("c-work", function (v) { st.work = v; });
+  seg("c-growth", function (v) { st.growth = v === "1"; });
+  seg("c-cur", function (v) { st.intd = v === "intd"; });
+  seg("c-hours", function (v) { st.hours = v; });
+  seg("c-alt", function (v) { st.altEarn = v === "1"; });
+  seg("c-hor", function (v) { st.horizon = v; });
+  seg("c-year", function (v) { st.year = +v; });
+  st.mapMeth = "hc"; st.oMeas = "deaths";
+  seg("o-meas", function (v) { st.oMeas = v; });
+  seg("m-meth", function (v) { st.mapMeth = v; });
+  st.tab = "map";
+  seg("r-tab", function (v) { st.tab = v; ["map", "sex", "groups", "time"].forEach(function (t) { document.getElementById("p-" + t).hidden = t !== v; }); });
+  document.getElementById("c-ret").addEventListener("input", function () { st.ret = +this.value; render(); });
+  sel.addEventListener("change", function () { st.area = this.value; render(); });
+  document.getElementById("c-disc").addEventListener("change", function () { st.disc = +this.value; render(); });
+  document.getElementById("c-fp").addEventListener("change", function () { st.fp = +this.value; render(); });
+  document.getElementById("c-el").addEventListener("change", function () { st.elast = +this.value; render(); });
+  document.getElementById("c-sites").addEventListener("change", function () {
+    st.sites = Array.from(this.querySelectorAll("input:checked")).map(function (x) { return x.value; }); render();
+  });
+  document.addEventListener("click", function (e) {      // close info pop-ups when clicking elsewhere
+    document.querySelectorAll("details.pop[open]").forEach(function (d) { if (!d.contains(e.target)) d.removeAttribute("open"); });
+  });
+  render();
+})();
+</script>
+
+</body>
+</html>

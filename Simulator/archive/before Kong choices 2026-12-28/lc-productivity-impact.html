@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Impact prediction tool — Lancet Commission · OncoSystems Hub</title>
+<meta name="description" content="Productivity loss from colorectal cancer deaths: human capital and friction cost, 2022 and 2024.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lancet.css">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<script src="lancet-nav.js"></script>
+<script src="data/sim_inputs.js"></script>
+<script src="sim_engine.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="brand" href="index.html"><img src="logo-symbol.png" alt=""><span><span class="wm">Onco<span style="font-weight:600">Systems</span> <span class="hub">Hub</span></span><small>Health systems intelligence for better cancer care</small></span></a>
+  </div>
+</header>
+<div id="lc-nav"></div>
+<main>
+<div class="page-head"><div class="wrap">
+  <span class="eyebrow">Future productivity loss · Simulator</span>
+  <h1>What do colorectal cancer deaths cost society in lost work?</h1>
+  <p class="lede">Productivity lost from colorectal cancer deaths in one year, by the human capital method (paid and unpaid work) and the friction cost method (paid work), side by side. Choose the year, the retirement age and the work counted. Method as in Kong et al. (JNCI 2025), extended to retirement ages 64–70.</p>
+  <div class="status"><span class="tag review">Under review</span><span id="st-line">Base model: 2022 and 2024, no projections yet</span></div>
+</div></div>
+
+<div class="wrap">
+
+<div class="section"><div class="card">
+  <div class="controls">
+    <div class="ctl"><span class="lbl">Year</span><div class="seg" id="c-year" role="group"><button type="button" data-v="2022" aria-pressed="false">2022</button><button type="button" data-v="2024" aria-pressed="true">2024</button></div></div>
+    <div class="ctl"><label for="c-ret">Retirement age: <b id="c-ret-v">65</b></label><input id="c-ret" type="range" min="64" max="70" step="1" value="65" style="width:100%"></div>
+    <div class="ctl"><span class="lbl">Work counted</span><div class="seg" id="c-work" role="group"><button type="button" data-v="paid" aria-pressed="false">Paid</button><button type="button" data-v="unpaid" aria-pressed="false">Unpaid</button><button type="button" data-v="both" aria-pressed="true">Both</button></div></div>
+    <div class="ctl"><label for="c-area">Area</label><select id="c-area"></select></div>
+    <div class="ctl"><span class="lbl">Currency</span><div class="seg" id="c-cur" role="group"><button type="button" data-v="usd" aria-pressed="true">US dollars</button><button type="button" data-v="intd" aria-pressed="false">International dollars (PPP)</button></div></div>
+  </div>
+  <details style="margin-top:16px"><summary class="small" style="cursor:pointer;color:var(--teal);font-weight:600">More settings</summary>
+    <div class="controls" style="margin-top:14px">
+      <div class="ctl"><span class="lbl">Sites</span><div class="small" id="c-sites"><label><input type="checkbox" value="c" checked> Colon (C18)</label><br><label><input type="checkbox" value="r" checked> Rectum (C19–20)</label><br><label><input type="checkbox" value="a" checked> Anus (C21)</label></div></div>
+      <div class="ctl"><span class="lbl">Real wage growth</span><div class="seg" id="c-growth" role="group"><button type="button" data-v="1" aria-pressed="true">On</button><button type="button" data-v="0" aria-pressed="false">Off</button></div></div>
+      <div class="ctl"><label for="c-disc">Discount rate</label><select id="c-disc"><option value="0">0%</option><option value="0.03" selected>3%</option><option value="0.05">5%</option></select></div>
+      <div class="ctl"><label for="c-fp">Friction period</label><select id="c-fp"><option value="1">1 month</option><option value="3" selected>3 months</option><option value="6">6 months</option></select></div>
+    </div>
+    <p class="small muted" style="margin-top:10px">Kong et al. count colon, rectum and anus (C18–21); the Commission's default is colon and rectum (C18–20).</p>
+  </details>
+</div></div>
+
+<div class="section grid g4">
+  <div class="kpi"><span class="k">Deaths before retirement</span><span class="v" id="k-deaths">—</span><span class="s" id="k-deaths-s">ages 15 to retirement</span></div>
+  <div class="kpi"><span class="k">Years of working life lost</span><span class="v" id="k-ypll">—</span><span class="s" id="k-ypll-s">—</span></div>
+  <div class="kpi"><span class="k">Human capital</span><span class="v" id="k-hc">—</span><span class="s" id="k-hc-s">—</span></div>
+  <div class="kpi"><span class="k">Friction cost</span><span class="v" id="k-fc">—</span><span class="s" id="k-fc-s">—</span></div>
+</div>
+
+<div class="section"><div class="card">
+  <h3 id="t-title">By sex and age at death</h3>
+  <p class="small muted" id="t-note"></p>
+  <div class="tablewrap"><table class="hdi"><thead><tr><th></th><th>Deaths</th><th>Years lost</th><th>Human capital, paid</th><th>Human capital, unpaid</th><th>Human capital per death</th><th>Friction cost</th><th>Friction cost per death</th></tr></thead><tbody id="t-sex"></tbody></table></div>
+</div></div>
+
+<div class="section"><div class="card">
+  <h3>World, by HDI tier and region</h3>
+  <p class="small muted">Same settings as above, for every HDI tier and World Bank region.</p>
+  <div class="tablewrap"><table class="hdi"><thead><tr><th></th><th>Deaths</th><th>Of which under 50</th><th>Human capital</th><th>Share under 50</th><th>Friction cost</th><th>Friction cost as % of human capital, paid</th></tr></thead><tbody id="t-groups"></tbody></table></div>
+</div></div>
+
+<details class="section"><summary style="cursor:pointer;font-family:Fraunces,Georgia,serif;font-size:1.2rem;color:var(--teal)">Validation against Kong et al. and input data (base year 2024, built 2 Dec 2026)</summary>
+<p class="small muted" style="margin-top:10px">These tables come from the earlier base-year calculation (retirement 65). The simulator above gives the same results at those settings: year 2024, retirement 65, all three sites, both kinds of work, wage growth on, 3% discount, 3 months' friction.</p>
+<div class="section"><div class="card">
+  <h2 style="font-size:1.35rem;margin-bottom:6px">Base year 2024: productivity loss from colorectal cancer deaths</h2>
+  <p class="small muted">A replication of Kong et al. (2025) for 2024, plus friction cost. Deaths at ages 15–64, retirement at 65, 3% discount, US dollars, no wage growth yet. First version, built 4 November 2026. Updated 2 December 2026: tables recalculated after an ILOSTAT data check (Belarus: a 2022 wage and 2025 hours entered at the wrong scale).</p>
+  <h3 style="margin-top:14px">1. Comparison with Kong et al. (colorectal cancer)</h3>
+  <p class="small muted">Kong's figures are for 2022. Their "without wage growth" column applies the ratio between Kong's own scenario without wage growth (supplement Table S8) and their main result, to make it comparable with ours. Our figures use GLOBOCAN 2024 deaths by sex and 5-year age group for every country, as Kong used GLOBOCAN 2022.</p>
+  <div class="tablewrap"><table><thead><tr><th></th><th>Kong 2022, published</th><th>Kong 2022, without wage growth</th><th>This replication, 2024</th><th>Ratio to Kong without wage growth</th></tr></thead><tbody><tr><th>Deaths at ages 15–64</th><td>256,207</td><td>256,207</td><td><b>273,030</b></td><td>1.07</td></tr><tr><th>Years of productive life lost</th><td>2,666,008</td><td>2,666,008</td><td><b>2,823,100</b></td><td>1.06</td></tr><tr><th>Paid work (human capital)</th><td>27.3 bn</td><td>22.5 bn</td><td><b>26.5 bn</b></td><td>1.18</td></tr><tr><th>Unpaid work (opportunity cost)</th><td>22.3 bn</td><td>18.6 bn</td><td><b>20.7 bn</b></td><td>1.11</td></tr><tr><th>Total</th><td>49.5 bn</td><td>41.1 bn</td><td><b>47.2 bn</b></td><td>1.15</td></tr><tr><th>Loss per death</th><td>193,309</td><td>160,358</td><td><b>172,799</b></td><td>1.08</td></tr></tbody></table></div>
+  <h3 style="margin-top:22px">1b. Same number of deaths as Kong</h3>
+  <p class="small muted">Our 2024 deaths scaled down to Kong's 2022 deaths for men and women (151,101 and 105,106: factors 0.96 and 0.91), keeping our age pattern and our values per death, and expressed in 2022 US$ (US CPI). With the same number of deaths and the same price year, what remains is the difference in method and inputs, not the gap between 2022 and 2024. Paid work is valued with the human capital method, unpaid work by opportunity cost. Current model run (1 December 2026): earnings in 2024 US$ with national GDP deflators, country wage growth 2012–2021, UN Women estimates of unpaid time where no survey exists. * Kong without wage growth: Kong's published figure divided by 1.205, the ratio of their main result to their scenario without wage growth (all cancers, supplement Tables S3 and S8).</p>
+  <div class="tablewrap"><table><thead><tr><th></th><th>Kong, published</th><th>This model</th><th>Ratio</th><th>Kong, no wage growth*</th><th>This model, no wage growth</th><th>Ratio</th></tr></thead><tbody><tr><th>Men, paid</th><td>19.5 bn</td><td><b>19.2 bn</b></td><td>0.98</td><td>16.2 bn</td><td><b>16.5 bn</b></td><td>1.02</td></tr><tr><th>Men, unpaid</th><td>11.1 bn</td><td><b>9.8 bn</b></td><td>0.88</td><td>9.2 bn</td><td><b>8.6 bn</b></td><td>0.93</td></tr><tr class="tot"><th>Men, total</th><td>30.6 bn</td><td><b>29.0 bn</b></td><td>0.95</td><td>25.4 bn</td><td><b>25.1 bn</b></td><td>0.99</td></tr><tr><th>Women, paid</th><td>7.7 bn</td><td><b>7.7 bn</b></td><td>1.00</td><td>6.4 bn</td><td><b>6.8 bn</b></td><td>1.06</td></tr><tr><th>Women, unpaid</th><td>11.1 bn</td><td><b>11.2 bn</b></td><td>1.00</td><td>9.2 bn</td><td><b>9.5 bn</b></td><td>1.02</td></tr><tr class="tot"><th>Women, total</th><td>18.9 bn</td><td><b>18.9 bn</b></td><td>1.00</td><td>15.7 bn</td><td><b>16.2 bn</b></td><td>1.04</td></tr><tr><th>Both sexes, paid</th><td>27.3 bn</td><td><b>26.9 bn</b></td><td>0.99</td><td>22.6 bn</td><td><b>23.3 bn</b></td><td>1.03</td></tr><tr><th>Both sexes, unpaid</th><td>22.3 bn</td><td><b>21.0 bn</b></td><td>0.94</td><td>18.5 bn</td><td><b>18.0 bn</b></td><td>0.98</td></tr><tr class="tot"><th>Both sexes, total</th><td>49.5 bn</td><td><b>47.9 bn</b></td><td>0.97</td><td>41.1 bn</td><td><b>41.3 bn</b></td><td>1.01</td></tr></tbody></table></div>
+  <h3 style="margin-top:22px">2. Base year 2024 by HDI tier</h3>
+  <p class="small muted">Commission base year: 2024 deaths from the projections (observed national data where available, otherwise GLOBOCAN 2024). Human capital includes paid and unpaid work; friction cost covers paid work only. The last two columns show how much of each loss comes from deaths under 50.</p>
+  <div class="tablewrap"><table class="hdi"><thead><tr><th></th><th>Deaths 15–64</th><th>Of which under 50</th><th>Human capital, paid</th><th>Human capital, unpaid</th><th>Friction cost, paid</th><th>Friction cost as % of human capital paid</th><th>Share of human capital paid loss from deaths under 50</th><th>Share of friction cost loss from deaths under 50</th></tr></thead><tbody><tr><th>Very high HDI</th><td>73,193</td><td>18%</td><td>20.5 bn</td><td>16.1 bn</td><td>0.5 bn</td><td>2.4%</td><td>45%</td><td>22%</td></tr><tr><th>High HDI</th><td>115,380</td><td>21%</td><td>6.9 bn</td><td>5.7 bn</td><td>0.1 bn</td><td>1.6%</td><td>58%</td><td>25%</td></tr><tr><th>Medium HDI</th><td>58,062</td><td>31%</td><td>1.3 bn</td><td>0.9 bn</td><td>0.0 bn</td><td>1.9%</td><td>58%</td><td>31%</td></tr><tr><th>Low HDI</th><td>11,405</td><td>31%</td><td>0.3 bn</td><td>0.2 bn</td><td>0.0 bn</td><td>1.6%</td><td>59%</td><td>28%</td></tr><tr class="tot"><th>World</th><td>258,564</td><td>23%</td><td>29.1 bn</td><td>23.0 bn</td><td>0.6 bn</td><td>2.2%</td><td>49%</td><td>23%</td></tr></tbody></table></div>
+  <p class="small muted" style="margin-top:8px">Deaths under 50 account for 23% of deaths at working age, but 49% of the human capital loss for paid work and 23% of the friction cost loss. This is the early-onset effect described in the methods explainer.</p>
+  <h3 style="margin-top:22px">3. Input data: own country data or imputed</h3>
+  <div class="tablewrap"><table><thead><tr><th>Input</th><th>Countries with own data</th><th>Countries imputed</th><th>Source</th></tr></thead><tbody><tr><th>Earnings by sex and age</th><td>159</td><td>27</td><td>ILOSTAT, average monthly earnings of employees by sex, age and currency (EAR_EMTA_SEX_AGE_CUR_NB); converted to 2024 US$ with the national GDP deflator and the 2024 exchange rate (World Bank)</td></tr><tr><th>Employment rate by sex and 5-year age</th><td>170</td><td>16</td><td>ILOSTAT, employment-to-population ratio by sex and age (EMP_DWAP_SEX_AGE_RT)</td></tr><tr><th>Unpaid work time by sex and age</th><td>91</td><td>95</td><td>UN SDG Global Database, indicator 5.4.1 (SL_DOM_TSPD), survey data; other countries: UN Women / Pardee estimates for 2023 (Hanna et al. 2023, Annex Tables 2–3) by sex, with the age pattern of the same region and HDI tier</td></tr><tr><th>Hours actually worked by sex and age</th><td>143</td><td>43</td><td>ILOSTAT, mean weekly hours actually worked per employed person by sex and age (HOW_TEMP_SEX_AGE_NB); turns monthly earnings into an hourly wage to value unpaid time</td></tr><tr><th>Real wage growth 2012–2021</th><td>99</td><td>87</td><td>ILOSTAT mean nominal monthly earnings (EAR_4MTH, EAR_EMTA) deflated by the national consumer price index (World Bank FP.CPI.TOTL); geometric mean per year</td></tr></tbody></table></div>
+  <p class="small muted" style="margin-top:8px">Imputed countries take the median of countries in the same region and HDI tier, then of the same HDI tier, then of all countries. Each country's source is recorded in base_year_2024.json.</p>
+</div></div>
+
+<div class="section"><div class="card">
+  <h2 style="font-size:1.35rem;margin-bottom:6px">What still differs from Kong et al.</h2>
+  <p class="small muted">Updated 28 December 2026. Setting for the checks: 2022, our deaths scaled to Kong's totals by sex, colon, rectum and anus, retirement 65, 3% discount. Details and tables: modelling outputs/validation Kong 2025/REPORT.md.</p>
+  <h3 style="font-size:1.05rem;margin:14px 0 6px">Next steps, in order</h3>
+  <ol class="small" style="margin:0 0 14px 18px;line-height:1.55">
+    <li><b>Done 28 Dec:</b> ILOSTAT files downloaded to data sources/wage data/ILOSTAT download 2026-12-28. The ILO modelled estimates come only in broad age bands (participation 15–24, 25–54, 55–64, 65+; unemployment 15–24 and 25+), for all countries including China. Earnings by 10-year age band exist for 151 countries.</li>
+    <li>Build in Kong's three choices as the default: 160 hours a month for the hourly value, earnings by 10-year age group, and ILO modelled employment (participation × (1 − unemployment), broad bands, as Kong most likely did) for all countries, China included, and check whether men's unpaid loss and Eastern Asia move towards Kong.</li>
+    <li>Check the earnings series behind the regional gap, starting with China (which ILOSTAT series: urban units or private units). The US is checked: against Islami et al. (2026), built on the US Current Population Survey, our US paid loss per death under 50 is 0.96 of theirs now and 1.01 with Kong's choices, so the US input is not too high.</li>
+    <li>Use 10-year earnings bands where the new earnings file has them.</li>
+    <li>Impute earnings from GDP per capita for the 27 countries without their own data, and fill gaps from Kong's 21 UN subregions.</li>
+    <li>When the Kong authors send GLOBOCAN 2022 deaths: rerun 2022 and compare country by country.</li>
+  </ol>
+  <div class="tablewrap"><table class="chk"><thead><tr><th>Item</th><th>Kong vs this version</th><th>Status</th><th>Action</th></tr></thead><tbody>
+<tr><th>Men's unpaid work</th><td class="small">Was 0.89 of Kong. Explained 28 Dec by Kong's reply: they convert monthly wages to hourly with a fixed 160 hours a month (20 days × 8 hours); we used hours actually worked (about 178 a month for men, 160 for women). With 160 hours men's unpaid is 0.96 of Kong; adding 10-year earnings and ILO modelled employment, every cell is within 0.97–1.07 and the world total is US$49.7 bn vs 49.5 bn.</td><td><span class="tag review">Explained: to build in</span></td><td class="small">Build Kong's 160 hours, 10-year earnings ratios and modelled employment into the engine and page as the default; keep hours actually worked as an option.</td></tr>
+<tr><th>Regional pattern</th><td class="small">Loss per colorectal death here vs Kong's loss per cancer death (all cancers, with wage growth): Northern America 1.33, Northern Europe 1.33, Southern Europe 1.09, Eastern Asia 0.79. Not a US problem only: rich countries are high, China is low, and the two offset in the world total. Men aged 25–54 earn US$7,364 a month in our US input and US$818 in China (2024 US$); China's employment is imputed.</td><td><span class="tag tmpl">Different: action needed</span></td><td class="small">Steps 2 and 3. Kong reports per-death values only for all cancers, so this comparison is indicative.</td></tr>
+<tr><th>Employment</th><td class="small">Kong: ILO modelled estimates (ILOEST), all countries. Here: survey-based employment-to-population ratio by sex and 5-year age, latest year from 2010; 16 countries filled with medians, China among them.</td><td><span class="tag tmpl">Different: action needed</span></td><td class="small">Step 2; data downloaded 28 Dec.</td></tr>
+<tr><th>Earnings by age</th><td class="small">Kong: 5-year age groups. Here: ILOSTAT broad groups 15–24, 25–54, 55–64, applied to each 5-year group inside them.</td><td><span class="tag review">Partly comparable</span></td><td class="small">Step 4.</td></tr>
+<tr><th>Countries without earnings by sex and age</th><td class="small">Kong: national average with the regional sex and age pattern; GDP-based multiple imputation for 27 countries. Here: the same first step; then the median of the same region and HDI tier.</td><td><span class="tag review">Partly comparable</span></td><td class="small">Step 5. World Bank GDP per capita is already in data sources.</td></tr>
+<tr><th>Regions for imputation</th><td class="small">Kong: 21 UN subregions. Here: 6 World Bank regions combined with HDI tier.</td><td><span class="tag review">Partly comparable</span></td><td class="small">Step 5.</td></tr>
+<tr><th>Number of deaths (2022)</th><td class="small">Kong: GLOBOCAN 2022, 256,207 deaths at ages 15–64. Here: GLOBOCAN 2024 scaled to Kong's totals by sex (factors 0.96 men, 0.91 women).</td><td><span class="tag review">Waiting for data</span></td><td class="small">Step 6: GLOBOCAN 2022 deaths by country, sex and age from the Kong authors.</td></tr>
+<tr><th>Unpaid work time</th><td class="small">Kong: UN Women database by sex and age; 8 countries filled with regional averages. Here: SDG 5.4.1 time-use surveys for 91 countries; UN Women / Pardee 2023 estimates for the other 95, with the age pattern of the same region and HDI tier.</td><td><span class="tag live">Done</span></td><td class="small">Tested 28 Dec: switching all countries to UN Women levels changes the world total little (men +2.5 points). Keep surveys first.</td></tr>
+<tr><th>Hourly value of unpaid time</th><td class="small">Kong: monthly wage / 160 hours (20 days × 8 hours; authors, 28 Dec 2026). Here: monthly earnings divided by ILOSTAT hours actually worked by sex and age.</td><td><span class="tag tmpl">Different: action needed</span></td><td class="small">Switch the default to 160 hours a month (explains the men's gap); hours actually worked as an option.</td></tr>
+<tr><th>Wage growth</th><td class="small">Kong: geometric mean of wage growth 2012–2021. Here: the same period, from ILOSTAT nominal earnings deflated by the national CPI (real growth; median 1.7% a year); 87 countries filled with medians.</td><td><span class="tag live">Done</span></td><td class="small">On by default; can be switched off in More settings.</td></tr>
+<tr><th>Earnings year and currency</th><td class="small">Kong: local currency at the World Bank exchange rate, adjusted to 2022 with the IMF GDP deflator. Here: local currency to 2024 US$ with national GDP deflators and the 2024 exchange rate; 2022 US$ with the US CPI; international dollars with World Bank PPP.</td><td><span class="tag live">Done</span></td><td class="small">—</td></tr>
+<tr><th>Deaths by sex and 5-year age</th><td class="small">Kong: GLOBOCAN 2022 deaths by sex and 5-year age. Here: GLOBOCAN 2024 by country, site, sex and 5-year age.</td><td><span class="tag live">Matches Kong</span></td><td class="small">Years of productive life lost per death: 10.34 here vs 10.41 in Kong.</td></tr>
+<tr><th>Method steps</th><td class="small">Ages 15–64, retirement at 65, start at the age-group midpoint with 3 years at the current age group's wage, age transitions, 3% discount, US$.</td><td><span class="tag live">Matches Kong</span></td><td class="small">Added beyond Kong: retirement age 64–70 (ages 65–69 use the 65+ employment rate and the earnings of 55–64), friction cost for paid work only, international dollars.</td></tr>
+</tbody></table></div>
+</div></div>
+
+</details>
+
+<div class="section"><div class="card"><h3>Sources and data</h3><div style="display:grid;gap:8px;font-size:.88rem;color:var(--muted)"><div><b style='color:var(--ink)'>Cases, deaths and prevalence:</b> Projections 2010–2050 (workspace tab 1): GLOBOCAN 2024 (IARC Global Cancer Observatory; Bray et al., CA Cancer J Clin 2024), UN World Population Prospects 2024, Sung et al., Lancet Oncol 2025, WHO Mortality Database.</div><div><b style='color:var(--ink)'>Wages and employment:</b> ILOSTAT: mean nominal monthly earnings (EAR_4MTH), employment-to-population ratio by sex and age (EMP_DWAP), labour force participation (EAP_DWAP), unemployment (UNE_DEAP), informal employment (EMP_NIFL).</div><div><b style='color:var(--ink)'>Valuation methods:</b> Islami F, et al. JAMA Oncol 2019;5:e191460 · Kong YC, et al. JNCI 2025;117:2612–20 · Koopmanschap MA, et al. J Health Econ 1995;14:171–89 · Pearce AM, et al. Appl Health Econ Health Policy 2015;13:359–67 · Krol M, et al. Pharmacoeconomics 2013;31:537–49 · Setiawan D, et al. Pharmacoeconomics 2024.</div><div><b style='color:var(--ink)'>Deaths:</b> GLOBOCAN 2024 by country, site, sex and 5-year age (IARC; H. Sung, November 2026). 2022: GLOBOCAN 2022 once added; until then GLOBOCAN 2024 scaled to Kong's 2022 totals by sex.</div><div><b style='color:var(--ink)'>Unpaid work:</b> UN SDG 5.4.1 time-use surveys; UN Women / Pardee estimates 2023 for other countries. Hours worked: ILOSTAT HOW_TEMP_SEX_AGE_NB.</div><div><b style='color:var(--ink)'>Calculation:</b> sim_engine.js in this folder, the same as engine/simulator_core.py (tested: engine/test_page_engine.js).</div></div></div></div>
+</div>
+</main>
+
+<footer class="site-footer"><div class="wrap row"><span>Lancet Commission on Colorectal Cancer · Burden of disease work stream</span><span>Working draft · not for citation · <a href="index.html">OncoSystems Hub</a></span></div></footer>
+<script>
+(function () {
+  var SIM = window.SIM_INPUTS, M = SIM.meta, E = window.SimEngine;
+  var ISOS = Object.keys(SIM.countries);
+  var TIERS = {vhigh: "Very high HDI", high: "High HDI", medium: "Medium HDI", low: "Low HDI"};
+  var st = {year: 2024, ret: 65, work: "both", area: "W", sites: ["c", "r", "a"], growth: true, disc: 0.03, fp: 3, intd: false};
+
+  function areaIsos(a) {
+    if (a === "W") return ISOS;
+    var t = a.slice(0, 2), v = a.slice(2);
+    return ISOS.filter(function (i) { var c = SIM.countries[i]; return t === "T:" ? c.tier === v : t === "R:" ? c.region === v : i === v; });
+  }
+  function areaName(a) {
+    if (a === "W") return "World";
+    var t = a.slice(0, 2), v = a.slice(2);
+    return t === "T:" ? TIERS[v] || v : t === "R:" ? v : SIM.countries[v].name;
+  }
+  // area menu
+  var sel = document.getElementById("c-area"), html = '<option value="W">World</option><optgroup label="HDI tier">';
+  Object.keys(TIERS).forEach(function (t) { if (ISOS.some(function (i) { return SIM.countries[i].tier === t; })) html += '<option value="T:' + t + '">' + TIERS[t] + '</option>'; });
+  html += '</optgroup><optgroup label="World Bank region">';
+  Array.from(new Set(ISOS.map(function (i) { return SIM.countries[i].region; }))).filter(Boolean).sort().forEach(function (r) { html += '<option value="R:' + r + '">' + r + '</option>'; });
+  html += '</optgroup><optgroup label="Country">';
+  ISOS.slice().sort(function (a, b) { return SIM.countries[a].name.localeCompare(SIM.countries[b].name); }).forEach(function (i) { html += '<option value="C:' + i + '">' + SIM.countries[i].name + '</option>'; });
+  sel.innerHTML = html + '</optgroup>';
+
+  function opts() {
+    return {year: st.year, ret: st.ret, sites: st.sites, paid: st.work !== "unpaid", unpaid: st.work !== "paid", growth: st.growth, disc: st.disc, fp: st.fp, intd: st.intd};
+  }
+  var cur = function () { return st.year + (st.intd ? " international $" : " US$"); };
+  function money(v) {
+    var a = Math.abs(v), s = st.intd ? "Int$" : "US$";
+    if (a >= 1e9) return s + (v / 1e9).toFixed(2) + " bn";
+    if (a >= 1e6) return s + (v / 1e6).toFixed(1) + " m";
+    return s + Math.round(v).toLocaleString("en-US");
+  }
+  var num = function (v) { return Math.round(v).toLocaleString("en-US"); };
+  var per = function (v, d) { return d > 0 ? money(v / d) : "—"; };
+  function sum(a, b) { var o = {}; E.KEYS.forEach(function (k) { o[k] = a[k] + b[k]; }); return o; }
+
+  function render() {
+    document.getElementById("c-ret-v").textContent = st.ret;
+    var o = opts(), r = E.calcArea(SIM, areaIsos(st.area), o), T = r.total;
+    var hc = T.hc_paid + T.hc_unpaid, nm = areaName(st.area);
+    document.getElementById("k-deaths").textContent = num(T.deaths);
+    document.getElementById("k-deaths-s").textContent = nm + ", " + st.year + ", ages 15 to " + (st.ret - 1);
+    document.getElementById("k-ypll").textContent = num(T.ypll);
+    document.getElementById("k-ypll-s").textContent = T.deaths > 0 ? (T.ypll / T.deaths).toFixed(1) + " years per death" : "—";
+    document.getElementById("k-hc").textContent = money(hc);
+    document.getElementById("k-hc-s").textContent = per(hc, T.deaths) + " per death · " + (st.work === "both" ? "paid and unpaid" : st.work) + " · " + cur();
+    document.getElementById("k-fc").textContent = o.paid ? money(T.fc) : "n/a";
+    document.getElementById("k-fc-s").textContent = o.paid ? per(T.fc, T.deaths) + " per death · paid work, " + st.fp + " month" + (st.fp > 1 ? "s" : "") + " · " + cur() : "covers paid work only";
+    ["k-deaths", "k-ypll", "k-hc", "k-fc"].forEach(function (id) { document.getElementById(id).style.color = "var(--ink)"; });
+    // by sex and age
+    var rows = "", mk = function (lab, x, tot) {
+      var h = x.hc_paid + x.hc_unpaid;
+      return '<tr' + (tot ? ' class="tot"' : '') + '><th>' + lab + '</th><td>' + num(x.deaths) + '</td><td>' + num(x.ypll) + '</td><td>' + (o.paid ? money(x.hc_paid) : "—") + '</td><td>' + (o.unpaid ? money(x.hc_unpaid) : "—") +
+        '</td><td>' + per(h, x.deaths) + '</td><td>' + (o.paid ? money(x.fc) : "n/a") + '</td><td>' + (o.paid ? per(x.fc, x.deaths) : "n/a") + '</td></tr>';
+    };
+    ["Male", "Female"].forEach(function (s) {
+      var lab = s === "Male" ? "Men" : "Women";
+      rows += mk(lab + ", under 50", r[s].u50) + mk(lab + ", 50 and over", r[s].o50) + mk(lab + ", all", sum(r[s].u50, r[s].o50), true);
+    });
+    rows += mk("Both sexes", T, true);
+    document.getElementById("t-sex").innerHTML = rows;
+    document.getElementById("t-title").textContent = "By sex and age at death: " + nm + ", " + st.year;
+    var siteTxt = st.sites.map(function (k) { return M.sites[k]; }).join(", ");
+    document.getElementById("t-note").textContent = "Deaths: " + (st.year === 2022 ? M.deaths_2022_source : "GLOBOCAN 2024") + ". Sites: " + (siteTxt || "none selected") +
+      ". Retirement at " + st.ret + "; " + (st.growth ? "real wage growth on" : "no wage growth") + "; " + Math.round(st.disc * 100) + "% discount. Money in " + cur() + (st.intd ? " (World Bank PPP; countries without a usable PPP take the median of their region and HDI tier)" : "") + ".";
+    // groups
+    var g = "", grow = function (lab, a, tot) {
+      var x = E.calcArea(SIM, areaIsos(a), o), t = x.total, h = t.hc_paid + t.hc_unpaid;
+      var u = sum(x.Male.u50, x.Female.u50), hu = u.hc_paid + u.hc_unpaid;
+      return '<tr' + (tot ? ' class="tot"' : '') + '><th>' + lab + '</th><td>' + num(t.deaths) + '</td><td>' + num(u.deaths) + '</td><td>' + money(h) + '</td><td>' + (h > 0 ? Math.round(100 * hu / h) + "%" : "—") +
+        '</td><td>' + (o.paid ? money(t.fc) : "n/a") + '</td><td>' + (o.paid && t.hc_paid > 0 ? (100 * t.fc / t.hc_paid).toFixed(1) + "%" : "—") + '</td></tr>';
+    };
+    Object.keys(TIERS).forEach(function (t) { if (areaIsos("T:" + t).length) g += grow(TIERS[t], "T:" + t); });
+    Array.from(new Set(ISOS.map(function (i) { return SIM.countries[i].region; }))).filter(Boolean).sort().forEach(function (rg) { g += grow(rg, "R:" + rg); });
+    g += grow("World", "W", true);
+    document.getElementById("t-groups").innerHTML = g;
+    document.getElementById("st-line").textContent = "Base model: 2022 and 2024, no projections yet. 2022 deaths: " + M.deaths_2022_source + ".";
+  }
+
+  function seg(id, fn) {
+    document.getElementById(id).addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      this.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      fn(b.getAttribute("data-v")); render();
+    });
+  }
+  seg("c-year", function (v) { st.year = +v; });
+  seg("c-work", function (v) { st.work = v; });
+  seg("c-growth", function (v) { st.growth = v === "1"; });
+  seg("c-cur", function (v) { st.intd = v === "intd"; });
+  document.getElementById("c-ret").addEventListener("input", function () { st.ret = +this.value; render(); });
+  sel.addEventListener("change", function () { st.area = this.value; render(); });
+  document.getElementById("c-disc").addEventListener("change", function () { st.disc = +this.value; render(); });
+  document.getElementById("c-fp").addEventListener("change", function () { st.fp = +this.value; render(); });
+  document.getElementById("c-sites").addEventListener("change", function () {
+    st.sites = Array.from(this.querySelectorAll("input:checked")).map(function (x) { return x.value; }); render();
+  });
+  render();
+})();
+</script>
+
+</body>
+</html>

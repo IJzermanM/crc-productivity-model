@@ -1,0 +1,9 @@
+.DS_Store
+__pycache__/
+*.pyc
+*.zip
+node_modules/
+# Large raw data stays in the project folder (see DATA_SOURCES.md)
+data sources/epidemiological data/UN WPP/WPP2024_Life_Table_Abridged_Medium_1950-2023.csv.gz
+data sources/epidemiological data/Mortality WHO/
+data sources/epidemiological data/IARC data/
