@@ -44,7 +44,7 @@ A rebuild gives identical inputs; reference results can differ in the last binar
 ## Working with this repository
 
 - One change per commit, with a line in `Simulator/CHANGELOG.md`; a scientific decision also gets a row in `Simulator/DECISIONS.md`.
-- A change that moves results is a new release (1.1, 1.2, ...): regenerate the reference results, rerun the sensitivity analyses, and put a before/after line in the change log. Tag releases (`v1.0`, ...).
+- A change that moves results is a new release (1.1, 1.2, ...): regenerate the reference results, rerun the sensitivity analyses, and put a before/after line in the change log. Tag releases (`v1.0`, ...) on GitHub under Releases, "Draft a new release" (tags cannot be pushed from Claude's sessions).
 - Work on a branch and merge when the checks pass.
 
 ## Publishing to oncosystemshub.org

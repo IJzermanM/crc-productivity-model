@@ -4,6 +4,10 @@ Every change to the model, its data, the three pages (methods explainer, model d
 
 Kinds of change: **Model** (changes numbers), **Data**, **Pages** (wording, layout, no numbers changed), **Tests**, **Docs**.
 
+## 31 December 2026
+- Docs: version control. Private repository IJzermanM/crc-productivity-model holds the Simulator folder and the input files the model reads (DATA_SOURCES.md lists the raw data kept only in the project folder); its checks run on GitHub on every push and passed for release 1.0. The model now reads a small extract of the UN WPP life tables (engine/extract_life_tables.py), with identical results, because the full file (145 MB) exceeds GitHub's limit.
+- Pages: release 1.0 pages pushed to the website repository (IJzermanM/OncoSystemsHub) on branch productivity-release-1.0, not yet merged into main (live site).
+
 ## Release 1.0, 30 December 2026
 Three model changes, each against the release 0.9 snapshot (archive/v0.9 before release 1.0 2026-12-30/). World 2024, retirement at 65:
 
